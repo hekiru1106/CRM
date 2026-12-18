@@ -5,112 +5,235 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>問い合わせ・予約管理（デモ）</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#1c2333;--sub:#667085;--line:#dde1e8;--accent:#1f6feb;--warn:#c62828;--ok:#1b7f4b}
+:root{
+  --bg:#f4f6f8;--card:#fff;--ink:#17202a;--sub:#66727f;--line:#e3e7ec;
+  --accent:#0f766e;--accent-d:#0b5d57;--accent-l:#e6f4f2;--warn:#c0392b;
+  --new:#d64545;--new-bg:#fdecea;--work:#a8690a;--work-bg:#fff3d6;
+  --book:#2057d6;--book-bg:#e8efff;--done:#1f8a4c;--done-bg:#e3f5ea;--cancel:#6b7785;--cancel-bg:#eceff2;
+}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 "Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:17px;margin:0 8px 0 0}
-.badge{background:#fff4d6;color:#7a5b00;border:1px solid #f0d98a;border-radius:4px;padding:1px 8px;font-size:12px}
-button,.btn{font:inherit;border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;color:var(--ink)}
-button:hover{background:#f0f3f8}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+body{margin:0;font:14px/1.55 "Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--ink)}
+button,.mbtn{font:inherit;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--ink)}
+button:hover,.mbtn:hover{background:#f3f6f8}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent-d)}
+button.accent{border-color:var(--accent);color:var(--accent-d);font-weight:600}
 button.danger{color:var(--warn)}
+input,select,textarea{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-l);border-color:var(--accent)}
+textarea{min-height:64px;resize:vertical}
 .sp{flex:1}
-input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;color:var(--ink);width:100%;background:#fff}
-textarea{min-height:70px;resize:vertical}
-.wrap{display:grid;grid-template-columns:1fr 380px;gap:12px;padding:12px 16px;align-items:start}
-@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
-.cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.cards .c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:120px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
-.cards .c:hover{background:#f6f9ff;border-color:#b6d0fb}
-.cards .c.on{border-color:var(--accent);box-shadow:0 0 0 2px #cfe0fd;background:#eef5ff}
-.cards .hint{flex-basis:100%;font-size:12px;color:var(--sub)}
-.cards .c b{display:block;font-size:20px}
-.cards .c.alert b{color:var(--warn)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.filters input{width:200px}.filters select{width:auto}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:#f7f8fa;font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
-tr.row{cursor:pointer}tr.row:hover{background:#f6f9ff}tr.sel{background:#eaf2ff!important}
-.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
-.s-新規{background:#ffe9e9;color:#a11;border-color:#f5bcbc}
-.s-対応中{background:#fff4d6;color:#7a5b00;border-color:#f0d98a}
-.s-予約確定{background:#e3f1ff;color:#0a4ea3;border-color:#b6d6fb}
-.s-完了{background:#e4f6ea;color:#17613a;border-color:#b5e0c4}
-.s-キャンセル{background:#eee;color:#666}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;position:sticky;top:64px}
-.panel h2{font-size:15px;margin:0 0 10px}
-label{display:grid;gap:3px;font-size:12px;color:var(--sub);margin-bottom:8px}
-.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.hist{font-size:12px;color:var(--sub);border-top:1px solid var(--line);margin-top:10px;padding-top:6px;max-height:140px;overflow:auto}
-.warn{color:var(--warn);font-size:12px}
 .muted{color:var(--sub)}
-.empty{padding:24px;text-align:center;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:8px}
-.note{padding:0 16px 16px;color:var(--sub);font-size:12px}
-.views{display:flex;gap:0;margin-bottom:8px}
-.views button{border-radius:0}.views button:first-child{border-radius:6px 0 0 6px}.views button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+
+/* ヘッダー */
+header{display:flex;align-items:center;gap:10px;padding:0 20px;height:58px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0;letter-spacing:.02em}
+.badge{background:#fff4d6;color:#7a5b00;border-radius:999px;padding:1px 10px;font-size:12px}
+details.menu{position:relative}
+details.menu summary{list-style:none;cursor:pointer;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu[open] summary{background:#f3f6f8}
+.menubox{position:absolute;right:0;top:42px;width:230px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0002;padding:6px;display:grid;gap:2px}
+.menubox button,.menubox .mbtn{border:none;text-align:left;width:100%;display:block;padding:8px 10px;border-radius:6px}
+.menubox hr{border:none;border-top:1px solid var(--line);width:100%;margin:4px 0}
+
+/* 本体 */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:16px 20px 8px;align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+.tab:hover{background:#f3f6f8}
+.tab .n{min-width:22px;text-align:center;padding:0 7px;border-radius:999px;background:#eef1f4;color:var(--sub);font-weight:700;font-size:12px;line-height:20px}
+.tab.alert .n{background:var(--new);color:#fff}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab.on .n{background:#ffffff33;color:#fff}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input{width:230px}.toolbar select{width:auto}
+.views{display:flex}
+.views button{border-radius:0;padding:7px 14px}
+.views button:first-child{border-radius:8px 0 0 8px}.views button:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
 .views button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.calbar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.calbar b{font-size:16px;min-width:110px;text-align:center}
-.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-.calgrid .dow{background:#f7f8fa;padding:4px;text-align:center;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
-.calgrid .dow.sun,.calgrid .num.sun{color:#c62828}.calgrid .dow.sat,.calgrid .num.sat{color:#1f6feb}
-.day{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px;cursor:pointer;overflow:hidden}
+
+/* 一覧 */
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px #0000000a}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{background:#f8fafb;font-size:12px;color:var(--sub);font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr.row{cursor:pointer}
+tr.row td:first-child{border-left:4px solid transparent}
+tr.row:hover td{background:#f7fbfa}
+tr.row.sel td{background:var(--accent-l)}
+tr.st-新規 td:first-child{border-left-color:var(--new)}
+tr.st-対応中 td:first-child{border-left-color:#e0a21b}
+tr.st-予約確定 td:first-child{border-left-color:var(--book)}
+tr.st-完了 td:first-child{border-left-color:#bfe3cd}
+tr.st-キャンセル td:first-child{border-left-color:#d4d9df}
+tr.st-完了 td,tr.st-キャンセル td{color:var(--sub)}
+.nm{font-weight:700}
+.sub{font-size:12px;color:var(--sub)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.stsel{width:auto;font-size:12px;font-weight:600;border:none;border-radius:999px;padding:3px 4px;cursor:pointer}
+.s-新規{background:var(--new-bg);color:var(--new)}
+.s-対応中{background:var(--work-bg);color:var(--work)}
+.s-予約確定{background:var(--book-bg);color:var(--book)}
+.s-完了{background:var(--done-bg);color:var(--done)}
+.s-キャンセル{background:var(--cancel-bg);color:var(--cancel)}
+.pill{display:inline-block;margin:0 4px 2px 0;padding:0 8px;border-radius:6px;background:#eef3f2;color:#35524f;font-size:12px;line-height:20px}
+.pill.line{background:#e4f6e8;color:#14702e}
+.late{color:var(--new);font-weight:700}
+.warn{color:var(--warn);font-size:12px}
+.todaytag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:4px;background:var(--accent);color:#fff;font-size:11px}
+.empty{padding:36px 20px;text-align:center;color:var(--sub);background:#fff;border:1px dashed var(--line);border-radius:12px}
+
+/* 右側 */
+.side{position:sticky;top:74px;max-height:calc(100vh - 92px);display:flex;flex-direction:column;gap:12px}
+@media(max-width:1000px){.side{position:static;max-height:none}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;min-height:0;box-shadow:0 1px 2px #0000000a}
+#today{flex:0 0 auto;max-height:54vh;border-top:3px solid var(--accent)}
+#panel{flex:1 1 auto}
+.panel h2{font-size:15px;margin:0 0 12px}
+.panel h3{font-size:13px;margin:16px 0 6px;color:var(--sub)}
+#today h3{margin:12px 0 5px}
+.fld{display:grid;gap:4px;margin-bottom:10px;font-size:12px;color:var(--sub)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px 2px;margin-bottom:10px;background:#fafbfc}
+.crow{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--sub)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.hist{font-size:12px;color:var(--sub);border-top:1px solid var(--line);margin-top:14px;padding-top:8px;max-height:130px;overflow:auto}
+.todo{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-bottom:5px;padding:6px 10px;border-radius:8px}
+.todo .nm{font-weight:600}
+.note{padding:4px 20px 20px;color:var(--sub);font-size:12px}
+/* 保存ボタンは、詳細欄を下にスクロールしても見える位置に固定する */
+.panel .actions{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;margin-top:10px;border-top:1px solid var(--line);z-index:3}
+/* 詳細を開いている間は「今日やること」を小さくして、入力欄の場所を確保する */
+.side.detail #today{max-height:24vh}
+#today h3.zero{margin:8px 0 2px;font-weight:400;opacity:.6}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2933;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 8px 28px #0004;display:flex;gap:14px;align-items:center;z-index:50;font-size:13px}
+.toast[hidden]{display:none}
+.toast button{background:transparent;border:1px solid #ffffff66;color:#fff;padding:3px 12px;border-radius:6px;font-weight:600}
+.toast button:hover{background:#ffffff22}
+.trow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.trow .b{display:flex;gap:6px;flex:none}
+.trow .b button{padding:4px 10px;font-size:12px}
+/* 顧客の履歴 */
+.hbox{border:1px solid var(--line);border-left:3px solid var(--accent);background:#f6fbfa;border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.hbox.cand{border-left-color:#e0a21b;background:#fffaf0}
+.hbox h4{margin:0 0 4px;font-size:12px;color:var(--accent-d)}
+.hbox.cand h4{color:var(--work)}
+.hrow{display:block;width:100%;text-align:left;border:none;border-top:1px solid var(--line);background:none;padding:6px 4px;cursor:pointer;font:inherit;font-size:12px;border-radius:0}
+.hrow:hover{background:#ffffff}
+.hrow .l1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hrow .l2{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .tag{padding:0 8px;font-size:11px}
+.hlink{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 4px;font-size:12px}
+.hlink button{padding:3px 10px;font-size:12px;flex:none}
+.rep{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--book-bg);color:var(--book);font-size:11px;font-weight:600;vertical-align:1px}
+
+/* カレンダー */
+.calbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.calbar b{font-size:16px;min-width:130px;text-align:center}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.calgrid .dow{background:#f8fafb;padding:6px;text-align:center;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line)}
+.calgrid .dow.sun,.calgrid .num.sun{color:#c0392b}.calgrid .dow.sat,.calgrid .num.sat{color:#2057d6}
+.day{min-height:122px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px;cursor:pointer;overflow:hidden}
 .day:nth-child(7n+7){border-right:none}
-.day:hover{background:#f6f9ff}
+.day:hover{background:#f7fbfa}
 .day.out{background:#fafafa}.day.out .num{opacity:.4}
-.day .num{font-size:12px;margin-bottom:2px}
-.day.today .num{display:inline-block;background:var(--accent);color:#fff!important;border-radius:10px;padding:0 7px}
-.chip{display:block;width:100%;text-align:left;font-size:12px;line-height:1.3;padding:2px 5px;margin-bottom:2px;border-radius:4px;border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.chip.sel{outline:2px solid var(--accent)}
-.chip.s-キャンセル{text-decoration:line-through}
-.calnote{margin-top:6px;font-size:12px;color:var(--sub)}
-.wkgrid{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
-.wkgrid .wh{background:#f7f8fa;padding:4px;text-align:center;font-size:12px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
-.wkgrid .wh.corner{border-left:none}
-.wkgrid .wh.sun{color:#c62828}.wkgrid .wh.sat{color:#1f6feb}
-.wkgrid .wh.today{background:var(--accent);color:#fff}
-.wkgrid .tl{padding:4px 6px;font-size:12px;color:var(--sub);border-bottom:1px solid var(--line);text-align:right;background:#fafbfc}
-.wkgrid .slot{min-height:36px;padding:2px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);cursor:pointer}
-.wkgrid .slot:hover{background:#f6f9ff}
-.wkgrid .slot.today{background:#f3f8ff}
+.day.past{background:#fbfbfc}.day.past .ev{opacity:.6}
+.day.today{background:#f1faf8;box-shadow:inset 0 0 0 2px var(--accent)}
+.day .num{font-size:12px;margin-bottom:3px}
+.day.today .num{display:inline-block;background:var(--accent);color:#fff!important;border-radius:10px;padding:0 8px}
+.ev{display:block;width:100%;text-align:left;font:inherit;font-size:12px;line-height:1.3;padding:3px 6px;margin-bottom:3px;border:none;border-left:3px solid currentColor;border-radius:4px;cursor:pointer;overflow:hidden}
+.ev .t{font-weight:700;display:block}
+.ev .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.sel,.blk.sel{outline:2px solid var(--accent);outline-offset:1px}
+.ev.s-キャンセル .n,.blk.s-キャンセル .n{text-decoration:line-through}
+.more{display:block;width:100%;text-align:left;border:none;background:none;color:var(--accent-d);font-size:12px;font-weight:600;padding:1px 4px;cursor:pointer}
+.more:hover{background:var(--accent-l)}
+.calnote{margin-top:8px;font-size:12px;color:var(--sub)}
+.tt{--hh:48px;display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.tt .hd{background:#f8fafb;padding:6px 4px;text-align:center;font-size:12px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.tt .hd.corner{border-left:none}
+.tt .hd.sun{color:#c0392b}.tt .hd.sat{color:#2057d6}
+.tt .hd.today{background:var(--accent);color:#fff}
+.tt .unl{font-size:11px;color:var(--sub);padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;background:#fbfcfd}
+.tt .un{padding:3px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);background:#fcfcfd;min-height:30px}
+.tt .un.today{background:#f1faf8}
+.tt .axis{position:relative;background:#fbfcfd}
+.tt .axis span{position:absolute;right:6px;font-size:11px;color:var(--sub)}
+.tt .col{position:relative;border-left:1px solid var(--line);cursor:pointer;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}
+.tt .col:hover{background-color:#f7fbfa}
+.tt .col.today{background-color:#f1faf8}
+.blk{position:absolute;overflow:hidden;border:none;border-left:3px solid currentColor;border-radius:5px;padding:2px 5px;font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;box-shadow:0 0 0 1px #fff;z-index:1}
+.blk .t{display:block;font-weight:700}
+.blk .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk.narrow:not(.one) .n{white-space:normal;word-break:break-all;line-height:1.25}
+.blk.narrow{padding:2px 4px}
+.blk.one{display:flex;gap:4px;align-items:center}
+.blk.one .t{flex:none}
+.blk.s-完了,.blk.s-キャンセル{opacity:.6}
+.nowline{position:absolute;left:0;right:0;border-top:2px solid var(--new);z-index:2;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-1px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--new)}
 </style>
 </head>
 <body>
 <header>
   <h1>問い合わせ・予約管理</h1><span class="badge">デモ版（自己開発）</span>
-  <button class="primary" id="new">＋ 新規受付</button>
   <span class="sp"></span>
-  <button id="demo">デモデータを入れる</button>
-  <button id="csv">CSV出力</button>
-  <button id="exp">バックアップ</button>
-  <label class="btn" style="margin:0;display:inline-block;color:var(--ink);font-size:14px">復元<input id="imp" type="file" accept=".json,application/json" hidden></label>
+  <button class="primary" id="new">＋ 新規受付</button>
+  <details class="menu" id="menu">
+    <summary>⋯ メニュー</summary>
+    <div class="menubox">
+      <button id="demo">デモデータを入れる</button>
+      <hr>
+      <button id="csv">CSVで書き出す</button>
+      <label class="mbtn">CSVから取り込む<input id="impcsv" type="file" accept=".csv,.txt,text/csv" hidden></label>
+      <button id="csvtpl">CSVの見本を保存</button>
+      <button id="exp">バックアップを保存</button>
+      <label class="mbtn">バックアップから復元<input id="imp" type="file" accept=".json,application/json" hidden></label>
+      <hr>
+      <button id="settings">返信文の署名を設定</button>
+      <button id="trash">ごみ箱</button>
+    </div>
+  </details>
 </header>
+
 <div class="wrap">
   <main>
-    <div class="cards" id="cards"></div>
-    <div class="views"><button id="vl" class="on">一覧</button><button id="vc">月表示</button><button id="vw">週表示</button></div>
-    <div class="filters">
-      <input id="q" placeholder="名前・内容・メモで検索">
-      <select id="fs"><option value="">すべての状況</option></select>
-      <select id="ft"><option value="">問い合わせ+予約</option><option>問い合わせ</option><option>予約</option></select>
-      <label style="margin:0;display:flex;align-items:center;gap:6px;flex-direction:row"><input type="checkbox" id="fa" style="width:auto"> 完了・キャンセルを隠す</label>
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <input id="q" placeholder="名前・連絡先・内容で検索">
+      <select id="ft"><option value="">問い合わせ＋予約</option><option>問い合わせ</option><option>予約</option></select>
+      <select id="so">
+        <option value="priority">並び順：対応が必要な順</option>
+        <option value="new">並び順：新しい順</option>
+        <option value="res">並び順：予約日時の順</option>
+      </select>
+      <span class="sp"></span>
+      <div class="views"><button id="vl" class="on">一覧</button><button id="vc">月表示</button><button id="vw">週表示</button></div>
     </div>
     <div id="list"></div>
     <div id="calwrap" hidden></div>
   </main>
-  <aside class="panel" id="panel"></aside>
+  <div id="toast" class="toast" hidden></div>
+  <aside class="side" id="side">
+    <section class="panel" id="today"></section>
+    <section class="panel" id="panel" hidden></section>
+  </aside>
 </div>
-<div class="note">データはこのブラウザの中だけに保存され、外部には送信されません。ここでは返信メールの文面を作るところまでで、送信は人が行います。定期的に「バックアップ」で保存してください。</div>
+<div class="note">データはこのブラウザの中だけに保存され、外部には送信されません。ここでは返信メールの文面を作るところまでで、送信は人が行います。こまめに「メニュー → バックアップを保存」で保存してください。削除した受付は「メニュー → ごみ箱」に30日間残ります（バックアップには含まれません）。</div>
 
 <script>
 const STATUS = ['新規','対応中','予約確定','完了','キャンセル'];
+const CHANNELS = ['電話','メール','LINE','フォーム','来店','その他'];
+const DURATIONS = [[15,'15分'],[30,'30分'],[45,'45分'],[60,'1時間'],[90,'1時間30分'],[120,'2時間'],[180,'3時間']];
+const DEFAULT_DURATION = 60;
 const KEY = 'inquiry-desk.v1';
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { items = []; }
 if (!Array.isArray(items)) items = [];
+
 // 旧データ（連絡先が1項目）を、メール・電話・LINEの3項目に振り分ける。判別できないものはメモに残す
 function migrate(it) {
   if (it.contact === undefined) return it;
@@ -124,135 +247,691 @@ function migrate(it) {
   return it;
 }
 items.forEach(migrate);
-let selected = null;           // 選択中のid（'__new__' は新規）
-let cardFilter = '';           // 上部の件数カードで絞り込み中の種類（'' は絞り込みなし）
-const CARD_PRED = {
-  '新規': i => i.status === '新規',
-  '対応中': i => i.status === '対応中',
-  '今日': i => i.type === '予約' && i.resDate === todayStr() && isOpen(i),
-  '今後': i => i.type === '予約' && i.resDate > todayStr() && isOpen(i),
-};
+
+let selected = null;      // 選択中のid（'__new__' は新規）
+let cardFilter = '';      // 上のタブの絞り込み
+let view = 'list';
+let presetDate = '', presetTime = '';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pad = n => String(n).padStart(2, '0');
+const WD = '日月火水木金土';
 const nowStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const todayStr = () => new Date().toLocaleDateString('sv');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const save = () => localStorage.setItem(KEY, JSON.stringify(items));
-const hist = (it, text) => (it.history ||= []).push({ at: nowStr(), text });
 
-STATUS.forEach(s => $('fs').append(new Option(s, s)));
-
-// 予約日時が他の有効な予約と重なるか（同じ日時）
-function conflicts(it) {
-  if (it.type !== '予約' || !it.resDate) return [];
-  return items.filter(o => o.id !== it.id && o.type === '予約' && o.resDate === it.resDate && (o.resTime || '') === (it.resTime || '') && !['キャンセル','完了'].includes(o.status));
+// 画面の下に出る短い通知。label があるときは、押せるボタン（元に戻すなど）が付く
+let toastTimer;
+function toast(msg, label, fn, ms = 3000) {
+  const t = $('toast'); t.replaceChildren(el('span', null, msg));
+  if (label) { const b = el('button', null, label); b.type = 'button'; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
+  t.hidden = false; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, label ? 10000 : ms);
 }
+// 別のタブで保存されたら、こちらにも反映する（古い内容で上書きしてしまうのを防ぐ）
+window.addEventListener('storage', e => {
+  if (e.key === TRASH_KEY) { loadTrash(); render(selected !== '__trash__' && !!selected); return; }
+  if (e.key !== KEY) return;
+  try { const a = JSON.parse(e.newValue || '[]'); if (!Array.isArray(a)) return; items = a; items.forEach(migrate); } catch { return; }
+  if (selected && !selected.startsWith('__') && !items.some(i => i.id === selected)) selected = null;
+  render(!!selected); toast('別のタブでの変更を反映しました');
+});
+
+// ---- 返信文：テンプレートと署名 ----
+const SETTINGS_KEY = 'inquiry-desk.settings.v1';
+let SETTINGS = { biz: '', me: '', sig: '' };
+try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch {}
+const jaDate = d => { const x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : `${x.getFullYear()}年${x.getMonth() + 1}月${x.getDate()}日（${WD[x.getDay()]}）`; };
+const resWhen = it => it.resDate ? jaDate(it.resDate) + (it.resTime ? ' ' + rangeStr(it) : '') : '【日時を入れてください】';
+const greet = () => { const w = [SETTINGS.biz, SETTINGS.me].filter(Boolean).join(' '); return 'お世話になっております。' + (w ? `${w}です。` : ''); };
+const sigText = () => {
+  const l = [SETTINGS.biz, SETTINGS.me, ...String(SETTINGS.sig || '').split('\n')].map(x => x.trim()).filter(Boolean);
+  return l.length ? '\n――――――――――\n' + l.join('\n') + '\n' : '';
+};
+// 【　】は、人が書き換える場所（送る前に必ず確認する）
+const REPLY_TEMPLATES = [
+  { id: 'inq', label: '問い合わせへのお礼（受付）', build: it =>
+    `${it.name} 様\n\n${greet()}\nこのたびはお問い合わせをいただき、ありがとうございます。\n\n内容を確認のうえ、2営業日以内にあらためてご連絡いたします。\n今しばらくお待ちください。\n` },
+  { id: 'book', label: '予約の確認（承りました）', build: it =>
+    `${it.name} 様\n\n${greet()}\nこのたびはご予約のお申し込みをいただき、ありがとうございます。\n${it.resDate ? `下記の日時で承りました。\n\n日時: ${resWhen(it)}\n\n` : '日時を確認のうえ、あらためてご連絡いたします。\n\n'}ご都合が変わる場合は、お手数ですがご連絡ください。\n当日をお待ちしております。\n` },
+  { id: 'remind', label: '予約の前日リマインド', build: it =>
+    `${it.name} 様\n\n${greet()}\nご予約の前日のご案内です。\n\n日時: ${resWhen(it)}\n\nご不明な点があれば、お気軽にご連絡ください。\n当日をお待ちしております。\n` },
+  { id: 'change', label: '予約の変更・日程の再調整のお願い', build: it =>
+    `${it.name} 様\n\n${greet()}\nご予約の日時について、あらためてご相談させてください。\n恐れ入りますが、下記の候補からご都合のよい日時をお知らせください。\n\n・【候補1】\n・【候補2】\n・【候補3】\n\n上記でご都合がつかない場合は、ご希望をお知らせください。\n` },
+  { id: 'late', label: '返信が遅れたお詫び', build: it =>
+    `${it.name} 様\n\n${greet()}\nご連絡が遅くなり、申し訳ありません。\nお問い合わせの件は、確認を進めております。\n\n【回答できる日】までに、あらためてご連絡いたします。\n` },
+  { id: 'followup', label: 'ご利用後のお礼・フォロー', build: it =>
+    `${it.name} 様\n\n${greet()}\n先日はご利用いただき、ありがとうございました。\nその後、ご不明な点やお困りのことはございませんか。\n\nご不明な点があれば、お気軽にご連絡ください。\n` },
+  { id: 'decline', label: 'お断り（お引き受けできない）', build: it =>
+    `${it.name} 様\n\n${greet()}\nこのたびはご相談をいただき、ありがとうございます。\n検討いたしましたが、誠に恐れ入りますが、今回はお引き受けすることが難しい状況です。【理由があれば一言】\n\nせっかくご連絡をいただいたにもかかわらず、申し訳ありません。\n` },
+];
+// 受付の種類・状況に合う文面を、最初に選んでおく
+function defaultTemplate(it) {
+  if (it.type === '予約') {
+    if (it.status === '完了') return 'followup';
+    if (it.status === '予約確定' && it.resDate && it.resDate >= todayStr() && it.resDate <= tomorrowStr()) return 'remind';
+    return 'book';
+  }
+  if (it.status === '完了') return 'followup';
+  if (it.status === '新規' && ago(it.receivedAt).mins >= 1440) return 'late';
+  return 'inq';
+}
+
+// ---- 顧客のまとめ：メール・電話・LINEのどれかが一致する受付を「同じお客様」とする ----
+// 名前だけでは同じ人と決めない（同姓同名の別人を混ぜないため）。名前だけ同じものは「候補」として出し、人が確認する
+const nEmail = s => String(s || '').trim().toLowerCase();
+const nPhone = s => { let d = String(s || '').replace(/[^\d+]/g, ''); if (d.startsWith('+81')) d = '0' + d.slice(3); return d.replace(/\D/g, ''); };   // 090-1234-5678 も 09012345678 も同じにする
+const nLine = s => String(s || '').trim().toLowerCase().replace(/^@/, '');
+const nName = s => String(s || '').replace(/[\s\u3000]/g, '').toLowerCase();
+function keysOf(it) {
+  const k = [], e = nEmail(it.email), p = nPhone(it.phone), l = nLine(it.line);
+  if (e) k.push('e:' + e); if (p.length >= 8) k.push('p:' + p); if (l) k.push('l:' + l);
+  return k;
+}
+let GROUPS = {};
+function buildGroups() {
+  const par = {}, f = x => par[x] === x ? x : (par[x] = f(par[x]));
+  items.forEach(i => { par[i.id] = i.id; });
+  const u = (a, b) => { if (par[a] !== undefined && par[b] !== undefined) par[f(a)] = f(b); };
+  const seen = {};
+  for (const it of items) {
+    for (const k of keysOf(it)) { if (seen[k]) u(it.id, seen[k]); else seen[k] = it.id; }
+    for (const id of it.same || []) u(it.id, id);          // 手で「同じお客様」にしたもの
+  }
+  const g = {}, of = {};
+  for (const it of items) (g[f(it.id)] ||= []).push(it);
+  for (const r in g) g[r].forEach(i => { of[i.id] = g[r]; });
+  return of;
+}
+const groupOf = it => GROUPS[it.id] || [it];
+const matchTyped = v => { const ks = new Set(keysOf(v)); return ks.size ? items.filter(o => keysOf(o).some(k => ks.has(k))) : []; };
+
+function matchBox(title, list) {
+  const box = el('div', 'hbox'); box.append(el('h4', null, title));
+  const sorted = list.slice().sort((a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || ''));
+  sorted.slice(0, 5).forEach(o => {
+    const r = el('button', 'hrow'); r.type = 'button';
+    const l1 = el('div', 'l1');
+    l1.append(el('span', `tag s-${o.status}`, o.status),
+      el('span', null, `${(o.receivedAt || '').slice(0, 10).replace(/-/g, '/')} ${o.type}` + (o.type === '予約' && o.resDate ? `（${fmtRes(o.resDate, o.resTime)}）` : '')));
+    const snip = [o.body, o.memo && `メモ: ${o.memo}`].filter(Boolean).join(' ／ ').replace(/\s+/g, ' ');
+    r.append(l1, el('div', 'l2', snip || '（内容なし）'));
+    r.onclick = () => { presetDate = ''; selected = o.id; render(); };
+    box.append(r);
+  });
+  if (sorted.length > 5) box.append(el('div', 'sub', `ほか${sorted.length - 5}件（上の検索で名前を入れると探せます）`));
+  return box;
+}
+function linkSame(a, b) {
+  (a.same ||= []); (b.same ||= []);
+  if (!a.same.includes(b.id)) a.same.push(b.id);
+  if (!b.same.includes(a.id)) b.same.push(a.id);
+  hist(a, `同じお客様として関連づけ: ${b.name}`); hist(b, `同じお客様として関連づけ: ${a.name}`);
+  save(); render(); toast('同じお客様として関連づけました');
+}
+function unlinkSame(a, b) {
+  a.same = (a.same || []).filter(x => x !== b.id); b.same = (b.same || []).filter(x => x !== a.id);
+  hist(a, `関連づけを解除: ${b.name}`); hist(b, `関連づけを解除: ${a.name}`);
+  save(); render(); toast('関連づけを外しました');
+}
+// 詳細画面の上に出す「このお客様の履歴」と「同じ名前の候補」
+function customerBox(it) {
+  const grp = groupOf(it), others = grp.filter(o => o.id !== it.id);
+  const cand = items.filter(o => o.id !== it.id && !grp.some(x => x.id === o.id) && nName(o.name) && nName(o.name) === nName(it.name));
+  if (!others.length && !cand.length) return null;
+  const wrap = el('div');
+  if (others.length) {
+    wrap.append(matchBox(`同じお客様の過去の受付（${others.length}件）`, others));
+    for (const id of it.same || []) {
+      const o = items.find(x => x.id === id); if (!o) continue;
+      const row = el('div', 'hlink'); row.append(el('span', 'sub', `手で関連づけ: ${o.name}`));
+      const b = el('button', null, '外す'); b.onclick = () => unlinkSame(it, o); row.append(b); wrap.lastChild.append(row);
+    }
+  }
+  if (cand.length) {
+    const box = el('div', 'hbox cand');
+    box.append(el('h4', null, `同じ名前の別の受付（${cand.length}件）— 連絡先が違うので、別人の可能性があります`));
+    cand.slice(0, 4).forEach(o => {
+      const row = el('div', 'hlink'); const info = el('span', null, `${(o.receivedAt || '').slice(0, 10).replace(/-/g, '/')} ${o.type}・${o.status}`);
+      const b = el('button', null, '同じお客様にする'); b.onclick = () => linkSame(it, o);
+      row.append(info, b); box.append(row);
+    });
+    wrap.append(box);
+  }
+  return wrap;
+}
+
+// ---- ごみ箱：削除した受付を30日間ためておく ----
+const TRASH_KEY = 'inquiry-desk.trash.v1', TRASH_DAYS = 30;
+let trash = [];
+const saveTrash = () => localStorage.setItem(TRASH_KEY, JSON.stringify(trash));
+function loadTrash() {
+  try { const a = JSON.parse(localStorage.getItem(TRASH_KEY) || '[]'); trash = Array.isArray(a) ? a.filter(x => x && x.item && x.item.id) : []; } catch { trash = []; }
+  const keep = trash.filter(x => x.at >= Date.now() - TRASH_DAYS * 86400e3);   // 30日たったものは自動で消す
+  if (keep.length !== trash.length) { trash = keep; saveTrash(); }
+}
+loadTrash();
+const tsStr = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function restoreFromTrash(id) {
+  const i = trash.findIndex(x => x.item.id === id); if (i < 0) return;
+  const [t] = trash.splice(i, 1); saveTrash();
+  if (!items.some(x => x.id === t.item.id)) { hist(t.item, 'ごみ箱から戻した'); items.push(t.item); save(); }
+  render(); toast(`「${t.item.name}」を戻しました`);
+}
+function renderTrash(p) {
+  p.append(el('h2', null, 'ごみ箱'));
+  p.append(el('div', 'sub', `削除した受付は${TRASH_DAYS}日間ここに残り、そのあと自動で消えます。お客様の情報が入っているので、不要になったら「完全に削除」で消してください。`));
+  if (!trash.length) p.append(el('div', 'empty', 'ごみ箱は空です。'));
+  for (const x of trash) {
+    const it = x.item, left = Math.max(0, Math.ceil((x.at + TRASH_DAYS * 86400e3 - Date.now()) / 86400e3));
+    const row = el('div', 'trow'), info = el('div');
+    info.append(el('div', 'nm', it.name), el('div', 'sub', `${it.type}・${it.status}・削除 ${ago(tsStr(x.at)).text}・あと${left}日で自動削除`));
+    const b = el('div', 'b');
+    const back = el('button', 'accent', '戻す'); back.onclick = () => restoreFromTrash(it.id);
+    const gone = el('button', 'danger', '完全に削除');
+    gone.onclick = () => {
+      if (!confirm(`「${it.name}」を完全に削除しますか？\n（もう戻せません）`)) return;
+      trash = trash.filter(y => y !== x); saveTrash(); render(); toast('完全に削除しました');
+    };
+    b.append(back, gone); row.append(info, b); p.append(row);
+  }
+  const act = el('div', 'actions');
+  if (trash.length) {
+    const all = el('button', 'danger', 'ごみ箱を空にする');
+    all.onclick = () => {
+      if (!confirm(`ごみ箱の${trash.length}件をすべて完全に削除しますか？\n（もう戻せません）`)) return;
+      trash = []; saveTrash(); render(); toast('ごみ箱を空にしました');
+    };
+    act.append(all);
+  }
+  const close = el('button', null, '閉じる'); close.onclick = () => { selected = null; render(); };
+  act.append(close); p.append(act);
+}
+const hist = (it, text) => (it.history ||= []).push({ at: nowStr(), text });
 const isOpen = it => !['完了','キャンセル'].includes(it.status);
 
-function render() {
-  const t = todayStr();
-  // 集計
-  const cards = $('cards'); cards.replaceChildren();
-  const card = (key, label, alert) => {
-    const n = items.filter(CARD_PRED[key]).length;
-    const c = el('button', 'c' + (alert && n ? ' alert' : '') + (cardFilter === key ? ' on' : ''));
-    c.type = 'button'; c.title = cardFilter === key ? 'もう一度押すと絞り込みを解除' : `${label}だけを表示`;
-    c.append(el('span', 'muted', label), el('b', null, n));
-    c.onclick = () => {
-      cardFilter = cardFilter === key ? '' : key;
-      if (cardFilter) { $('fs').value = ''; $('ft').value = ''; $('fa').checked = false; }  // 他の絞り込みと食い違わないよう解除
-      render();
-    };
-    cards.append(c);
-  };
-  card('新規', '未対応（新規）', true);
-  card('対応中', '対応中');
-  card('今日', '今日の予約');
-  card('今後', '今後の予約');
-  if (cardFilter) cards.append(el('div', 'hint', '絞り込み中：上のカードをもう一度押すと、すべて表示に戻ります。'));
-  // 一覧
-  const q = $('q').value.trim().toLowerCase(), fs = $('fs').value, ft = $('ft').value, hide = $('fa').checked;
-  const rows = items.filter(i =>
-    (!q || [i.name,i.email,i.phone,i.line,i.body,i.memo].join(' ').toLowerCase().includes(q)) &&
-    (!fs || i.status === fs) && (!ft || i.type === ft) && (!hide || isOpen(i)) &&
-    (!cardFilter || CARD_PRED[cardFilter](i))
-  ).sort((a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || ''));
-  const list = $('list'); list.replaceChildren();
-  if (!rows.length) {
-    list.append(el('div', 'empty', items.length ? '条件に合う受付はありません' : 'まだ受付がありません。「＋ 新規受付」か「デモデータを入れる」から始められます。'));
-  } else {
-    const tb = el('table'); const th = el('tr');
-    ['受付日時','種別','お名前','内容','予約日時','状況'].forEach(h => th.append(el('th', null, h)));
-    tb.append(th);
-    for (const it of rows) {
-      const tr = el('tr', 'row' + (it.id === selected ? ' sel' : ''));
-      tr.onclick = () => { selected = it.id; render(); };
-      tr.append(el('td', null, it.receivedAt || ''), el('td', null, it.type), el('td', null, it.name));
-      const body = (it.body || '').replace(/\s+/g, ' '); tr.append(el('td', null, body.length > 40 ? body.slice(0, 40) + '…' : body));
-      const rd = el('td', null, it.type === '予約' && it.resDate ? `${it.resDate} ${it.resTime || ''}` : '—');
-      if (conflicts(it).length && isOpen(it)) rd.append(el('div', 'warn', '⚠ 日時が重複'));
-      tr.append(rd);
-      const st = el('td'); st.append(el('span', 's-' + it.status + ' tag', it.status)); tr.append(st);
-      tb.append(tr);
-    }
-    list.append(tb);
-  }
-  renderCal(rows);
-  renderPanel();
+// 上のタブ（件数つき）。押すとその項目だけを表示する
+const TABS = [
+  ['', 'すべて', () => true],
+  ['新規', '未対応（新規）', i => i.status === '新規'],
+  ['対応中', '対応中', i => i.status === '対応中'],
+  ['今日', '今日の予約', i => i.type === '予約' && i.resDate === todayStr() && isOpen(i)],
+  ['今後', '今後の予約', i => i.type === '予約' && i.resDate > todayStr() && isOpen(i)],
+  ['終了', '完了・取消', i => !isOpen(i)],
+];
+const TAB_PRED = Object.fromEntries(TABS.map(t => [t[0], t[2]]));
+
+// ---- 予約の時間帯と重複判定（所要時間つき） ----
+const toMin = t => { if (!t) return null; const [h, m] = String(t).split(':').map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
+const durOf = it => Number(it.duration) || DEFAULT_DURATION;
+const fmtMin = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+function span(it) { const s = toMin(it.resTime); return s == null ? null : [s, s + durOf(it)]; }
+const endStr = it => { const s = span(it); return s ? fmtMin(s[1]) : ''; };
+const rangeStr = it => it.resTime ? `${it.resTime}〜${endStr(it)}` : '';
+// 同じ日に時間が重なる予約（時刻が未設定のものは判定できないので対象外）
+function conflicts(it) {
+  if (it.type !== '予約' || !it.resDate) return [];
+  const a = span(it); if (!a) return [];
+  return items.filter(o => {
+    if (o.id === it.id || o.type !== '予約' || o.resDate !== it.resDate || ['キャンセル','完了'].includes(o.status)) return false;
+    const b = span(o); return b && a[0] < b[1] && b[0] < a[1];
+  });
 }
 
-// ---- カレンダー（月表示）。一覧と同じ絞り込みが効く ----
-let view = 'list';
-let presetDate = '', presetTime = '';
+// 経過時間（「3時間前」など）
+function ago(s) {
+  const d = new Date(String(s || '').replace(' ', 'T') + ':00');
+  if (isNaN(d)) return { text: '', mins: 0 };
+  const m = Math.max(0, Math.round((Date.now() - d) / 60000));
+  const text = m < 1 ? 'たった今' : m < 60 ? `${m}分前` : m < 1440 ? `${Math.floor(m / 60)}時間前` : `${Math.floor(m / 1440)}日前`;
+  return { text, mins: m };
+}
+function fmtRes(d, t) {
+  if (!d) return '';
+  const x = new Date(d + 'T00:00:00');
+  if (isNaN(x)) return `${d} ${t || ''}`;
+  return `${x.getMonth() + 1}/${x.getDate()}(${WD[x.getDay()]})${t ? ' ' + t : ''}`;
+}
+
+// 並び順：対応が必要な順＝新規・対応中（待たせている順）→予約確定（日時順）→完了→取消
+const RANK = { '新規': 0, '対応中': 1, '予約確定': 2, '完了': 3, 'キャンセル': 4 };
+const resKey = i => (i.resDate || '9999') + (i.resTime || '');
+function sorter(mode) {
+  if (mode === 'new') return (a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || '');
+  if (mode === 'res') return (a, b) => resKey(a).localeCompare(resKey(b));
+  return (a, b) => {
+    const ra = RANK[a.status] ?? 5, rb = RANK[b.status] ?? 5;
+    if (ra !== rb) return ra - rb;
+    if (ra <= 1) return (a.receivedAt || '').localeCompare(b.receivedAt || '');
+    if (ra === 2) return resKey(a).localeCompare(resKey(b));
+    return (b.receivedAt || '').localeCompare(a.receivedAt || '');
+  };
+}
+
+// 状況を変える（履歴に残す）
+function changeStatus(it, st) {
+  if (it.status === st) return;
+  hist(it, `状況: ${it.status} → ${st}`); it.status = st; save();
+}
+
+// keepPanel=true のときは、入力中の詳細欄を作り直さない（時間表示の自動更新用）
+function render(keepPanel) {
+  GROUPS = buildGroups();
+  renderTabs();
+  const q = $('q').value.trim().toLowerCase(), ft = $('ft').value;
+  const pred = TAB_PRED[cardFilter] || (() => true);
+  const rows = items.filter(i =>
+    (!q || [i.name, i.email, i.phone, i.line, i.channel, i.body, i.memo].join(' ').toLowerCase().includes(q)) &&
+    (!ft || i.type === ft) && pred(i)
+  ).sort(sorter($('so').value));
+  $('so').style.display = view === 'list' ? '' : 'none';
+  $('trash').textContent = trash.length ? `ごみ箱（${trash.length}件）` : 'ごみ箱';
+  renderList(rows);
+  renderCal(rows);
+  const t = $('today'); t.replaceChildren(); renderToday(t);   // 「今日やること」は常に表示
+  if (!keepPanel) renderPanel();
+}
+
+function renderTabs() {
+  const box = $('tabs'); box.replaceChildren();
+  for (const [key, label, pred] of TABS) {
+    const n = items.filter(pred).length;
+    const b = el('button', 'tab' + (cardFilter === key ? ' on' : '') + (key === '新規' && n ? ' alert' : ''));
+    b.type = 'button'; b.append(el('span', null, label), el('span', 'n', n));
+    b.onclick = () => { cardFilter = key; render(); };
+    box.append(b);
+  }
+}
+
+function renderList(rows) {
+  const list = $('list'); list.replaceChildren();
+  if (!rows.length) {
+    const e = el('div', 'empty', items.length ? '条件に合う受付はありません。' : 'まだ受付がありません。右上の「＋ 新規受付」から始められます。');
+    if (!items.length) {
+      e.append(document.createElement('br'));
+      const b = el('button', null, 'デモデータを入れて見てみる'); b.style.marginTop = '12px'; b.onclick = addDemo; e.append(b);
+    }
+    list.append(e); return;
+  }
+  const wrap = el('div', 'tbl'), tb = el('table'), head = el('tr');
+  ['状況','お名前','内容','予約日時','連絡先','受付'].forEach(h => head.append(el('th', null, h)));
+  tb.append(head);
+  const t = todayStr();
+  for (const it of rows) {
+    const tr = el('tr', `row st-${it.status}` + (it.id === selected ? ' sel' : ''));
+    tr.onclick = () => { selected = it.id; presetDate = ''; render(); };
+    // 状況は、行の中で直接変えられる（詳細を開かなくてよい）
+    const c1 = el('td');
+    const sel = el('select', `stsel s-${it.status}`); STATUS.forEach(s => sel.append(new Option(s, s))); sel.value = it.status;
+    sel.title = '押して状況を変える';
+    sel.onclick = e => e.stopPropagation();
+    sel.onchange = e => { e.stopPropagation(); changeStatus(it, sel.value); render(); toast(`「${it.name}」を「${it.status}」にしました`); };
+    c1.append(sel); tr.append(c1);
+    const c2 = el('td'), nmEl = el('div', 'nm', it.name), gn = groupOf(it).length - 1;
+    if (gn > 0) { const rep = el('span', 'rep', `他${gn}件`); rep.title = '同じ連絡先の受付が他にもあります（詳細で履歴を見られます）'; nmEl.append(rep); }
+    c2.append(nmEl, el('div', 'sub', it.type)); tr.append(c2);
+    const body = (it.body || '').replace(/\s+/g, ' ');
+    tr.append(el('td', body ? '' : 'muted', body ? (body.length > 34 ? body.slice(0, 34) + '…' : body) : '—'));
+    const c4 = el('td');
+    if (it.type === '予約' && it.resDate) {
+      const l = el('div', null, fmtRes(it.resDate, it.resTime) + (it.resTime ? '〜' + endStr(it) : ''));
+      if (it.resDate === t && isOpen(it)) l.append(el('span', 'todaytag', '今日'));
+      c4.append(l);
+      if (conflicts(it).length && isOpen(it)) c4.append(el('div', 'warn', '⚠ 時間が重複'));
+    } else c4.append(el('span', 'muted', '—'));
+    tr.append(c4);
+    const c5 = el('td');
+    for (const [k, lab] of [['email','メール'],['phone','電話'],['line','LINE']]) {
+      if (it[k]) { const p = el('span', 'pill' + (k === 'line' ? ' line' : ''), lab); p.title = it[k]; c5.append(p); }
+    }
+    if (!c5.childNodes.length) c5.append(el('span', 'muted', '—'));
+    tr.append(c5);
+    const a = ago(it.receivedAt), c6 = el('td');
+    const late = it.status === '新規' && a.mins >= 1440, stale = isStale(it);
+    c6.append(el('div', late || stale ? 'late' : '', late ? `返信待ち ${a.text}` : stale ? `${ago(lastAct(it)).text}から止まっている` : a.text),
+      el('div', 'sub', (it.receivedAt || '').slice(5).replace('-', '/') + (it.channel ? ' ・' + it.channel : '')));
+    tr.append(c6);
+    tb.append(tr);
+  }
+  wrap.append(tb); list.append(wrap);
+}
+
+// ---- 右側 ----
+const fld = (text, node) => { const l = el('label', 'fld', text); l.append(node); return l; };
+const crow = (text, node) => { const l = el('label', 'crow'); l.append(el('span', null, text), node); return l; };
+function input(type, value, name) { const i = el('input'); i.type = type; i.value = value ?? ''; i.name = name; return i; }
+
+// 対応中のまま止まっている受付（最後の動きから3日以上）
+const STALE_DAYS = 3;
+const lastAct = it => (it.history && it.history.length ? it.history[it.history.length - 1].at : '') || it.receivedAt || '';
+const isStale = it => it.status === '対応中' && ago(lastAct(it)).mins >= STALE_DAYS * 1440;
+const tomorrowStr = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv'); };
+
+function renderToday(p) {
+  p.append(el('h2', null, '今日やること'));
+  const byRecv = (a, b) => (a.receivedAt || '').localeCompare(b.receivedAt || '');
+  const byTime = (a, b) => (a.resTime || '').localeCompare(b.resTime || '');
+  const wait = items.filter(TAB_PRED['新規']).sort(byRecv);
+  const today = items.filter(TAB_PRED['今日']).sort(byTime);
+  const tmr = items.filter(i => i.type === '予約' && i.resDate === tomorrowStr() && isOpen(i)).sort(byTime);
+  const stale = items.filter(isStale).sort((a, b) => lastAct(a).localeCompare(lastAct(b)));
+  const LIM = 3;
+  const sec = (title, arr, meta) => {
+    const h = el('h3', null, `${title}（${arr.length}）`); p.append(h);
+    if (!arr.length) { h.classList.add('zero'); return; }           // 0件の項目は見出しだけにして場所をとらない
+    arr.slice(0, LIM).forEach(it => {
+      const b = el('button', 'todo'); b.type = 'button';
+      b.append(el('span', 'nm', it.name), el('span', 'sub', meta(it)));
+      b.onclick = () => { selected = it.id; presetDate = ''; render(); };
+      p.append(b);
+    });
+    if (arr.length > LIM) p.append(el('div', 'sub', `ほか${arr.length - LIM}件（上のタブで確認）`));
+  };
+  sec('返信待ち', wait, it => ago(it.receivedAt).text);
+  sec('今日の予約', today, it => it.resTime ? rangeStr(it) : '時間未設定');
+  sec('明日の予約', tmr, it => it.resTime ? rangeStr(it) : '時間未設定');
+  sec(`${STALE_DAYS}日以上止まっている`, stale, it => ago(lastAct(it)).text + 'から');
+  if (!wait.length && !today.length && !stale.length) p.append(el('div', 'sub', '今日対応が必要なものはありません。'));
+  else p.append(el('div', 'sub', '名前を押すと、下に詳細が出ます。'));
+}
+
+function renderPanel() {
+  const p = $('panel'); p.replaceChildren();
+  p.hidden = !selected; $('side').classList.toggle('detail', !!selected);
+  if (!selected) return;
+  if (selected === '__trash__') return renderTrash(p);
+  if (selected === '__settings__') return renderSettings(p);
+  if (selected === '__import__') return renderImport(p);
+  const isNew = selected === '__new__';
+  const it = isNew ? { id: uid(), type: presetDate ? '予約' : '問い合わせ', status: '新規', receivedAt: nowStr(), history: [], resDate: presetDate, resTime: presetDate ? presetTime : '' } : items.find(i => i.id === selected);
+  if (!it) { selected = null; return renderPanel(); }
+  const h = el('h2', null, isNew ? '新規受付' : it.name); if (!isNew) { h.append(' '); h.append(el('span', `tag s-${it.status}`, it.status)); }
+  p.append(h);
+  if (!isNew) { const hb = customerBox(it); if (hb) p.append(hb); }   // 前に何があったお客様かを、最初に見せる
+  const type = el('select'); ['問い合わせ','予約'].forEach(x => type.append(new Option(x, x))); type.value = it.type;
+  const status = el('select'); STATUS.forEach(x => status.append(new Option(x, x))); status.value = it.status;
+  const channel = el('select'); channel.append(new Option('選んでください', '')); CHANNELS.forEach(x => channel.append(new Option(x, x))); channel.value = it.channel || '';
+  const name = input('text', it.name, 'name');
+  const email = input('email', it.email, 'email'); email.placeholder = 'example@mail.com';
+  const phone = input('tel', it.phone, 'phone'); phone.placeholder = '090-0000-0000';
+  const line = input('text', it.line, 'line'); line.placeholder = 'LINEの名前 または ID';
+  const resDate = input('date', it.resDate, 'resDate'), resTime = input('time', it.resTime, 'resTime');
+  const dur = el('select'); DURATIONS.forEach(([v, l]) => dur.append(new Option(l, v))); dur.value = String(it.duration || DEFAULT_DURATION);
+  const body = el('textarea'); body.value = it.body || '';
+  const memo = el('textarea'); memo.value = it.memo || '';
+  const resRow = el('div'); const rr1 = el('div', 'r2'); rr1.append(fld('予約日', resDate), fld('予約時刻', resTime));
+  resRow.append(rr1, fld('所要時間', dur));
+  const toggle = () => { resRow.style.display = type.value === '予約' ? '' : 'none'; };
+  type.onchange = toggle; toggle();
+  const r1 = el('div', 'r2'); r1.append(fld('種別', type), fld('状況', status));
+  const r2 = el('div', 'r2'); r2.append(fld('お名前', name), fld('受付経路', channel));
+  const cbox = el('div', 'cbox'); cbox.append(crow('メール', email), crow('電話', phone), crow('LINE', line));
+  p.append(r1, r2, cbox, resRow, fld('内容', body), fld('対応メモ（社内用）', memo));
+  const warn = el('div', 'warn'); p.append(warn);
+  if (isNew) {   // 新規入力中、連絡先が過去の受付と一致したらすぐ知らせる
+    const live = el('div'); p.insertBefore(live, warn);
+    const upd = () => {
+      live.replaceChildren();
+      const m = matchTyped({ email: email.value, phone: phone.value, line: line.value });
+      if (m.length) live.append(matchBox(`この連絡先の過去の受付があります（${m.length}件）`, m));
+    };
+    [email, phone, line].forEach(x => x.addEventListener('input', upd));
+  }
+  const check = () => {
+    const tmp = { id: it.id, type: type.value, resDate: resDate.value, resTime: resTime.value, duration: dur.value };
+    const c = conflicts(tmp);
+    warn.textContent = c.length && !['キャンセル','完了'].includes(status.value) ? `⚠ 時間が重なる予約があります：${c.map(x => `${x.name} 様（${rangeStr(x)}）`).join('、')}` : '';
+  };
+  [type, status, resDate, resTime, dur].forEach(x => x.addEventListener('change', check)); check();
+
+  const act = el('div', 'actions');
+  const saveBtn = el('button', 'primary', '保存');
+  saveBtn.onclick = () => {
+    if (!name.value.trim()) { alert('お名前を入れてください'); return; }
+    const em = email.value.trim();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { alert('メールアドレスの形式を確認してください'); return; }
+    if (!em && !phone.value.trim() && !line.value.trim() && !confirm('連絡先（メール・電話・LINE）が空です。このまま保存しますか？')) return;
+    // 別のタブで内容が変わっていても、いま保存されている最新の受付に重ねて保存する
+    let tgt = it;
+    if (!isNew) { const cur = items.find(i => i.id === it.id); if (cur) tgt = cur; else items.push(tgt); }
+    const sig = o => JSON.stringify([o.type, o.status, o.channel, o.name, o.email, o.phone, o.line, o.resDate, o.resTime, o.duration, o.body, o.memo]);
+    const prev = isNew ? null : { sig: sig(tgt), status: tgt.status, resDate: tgt.resDate, resTime: tgt.resTime, duration: tgt.duration };
+    const rsv = type.value === '予約';
+    Object.assign(tgt, { type: type.value, status: status.value, channel: channel.value, name: name.value.trim(), email: em, phone: phone.value.trim(), line: line.value.trim(),
+      resDate: rsv ? resDate.value : '', resTime: rsv ? resTime.value : '', duration: rsv ? Number(dur.value) : '',
+      body: body.value.trim(), memo: memo.value.trim() });
+    if (isNew) { items.push(tgt); hist(tgt, '受付'); }
+    else {
+      const n0 = (tgt.history || []).length;
+      if (prev.status !== tgt.status) hist(tgt, `状況: ${prev.status} → ${tgt.status}`);
+      if (prev.resDate !== tgt.resDate || prev.resTime !== tgt.resTime || prev.duration !== tgt.duration) hist(tgt, `予約日時を変更: ${tgt.resDate} ${rangeStr(tgt)}`.trim());
+      // 状況や日時以外（メモなど）を直したときも、「動きがあった」として記録する
+      if ((tgt.history || []).length === n0 && prev.sig !== sig(tgt)) hist(tgt, '内容を更新');
+    }
+    presetDate = ''; selected = tgt.id; save(); render();
+    toast(isNew ? '受付を追加しました' : '保存しました');
+  };
+  act.append(saveBtn);
+  if (!isNew) {
+    const reply = el('button', null, '返信文を作る'); reply.onclick = () => showReply(it);
+    const del = el('button', 'danger', '削除');
+    // 消す前に確認を出す。消した受付は、ごみ箱に30日間残る（メニューからいつでも戻せる）
+    del.onclick = () => {
+      if (!confirm(`「${it.name}」の受付を削除しますか？\n（ごみ箱に${TRASH_DAYS}日間残り、あとから戻せます）`)) return;
+      const idx = items.findIndex(i => i.id === it.id); if (idx < 0) return;
+      const [gone] = items.splice(idx, 1); selected = null; save();
+      trash.unshift({ item: gone, at: Date.now() }); saveTrash(); render();
+      toast(`「${gone.name}」をごみ箱に入れました`, '元に戻す', () => restoreFromTrash(gone.id));
+    };
+    act.append(reply, del);
+  }
+  const close = el('button', null, '閉じる'); close.onclick = () => { presetDate = ''; selected = null; render(); };
+  act.append(close); p.append(act);
+  if (!isNew && it.history?.length) {
+    const hh = el('div', 'hist'); hh.append(el('b', null, '対応履歴'));
+    it.history.slice().reverse().forEach(x => hh.append(el('div', null, `${x.at}  ${x.text}`)));
+    p.append(hh);
+  }
+}
+
+// 返信文（下書き）。送信はしない。コピーして自分のメール・LINEで送る
+function showReply(it, tplId) {
+  const p = $('panel'); p.replaceChildren();
+  let cur = tplId || defaultTemplate(it), edited = false;
+  const tplSel = el('select'); REPLY_TEMPLATES.forEach(t => tplSel.append(new Option(t.label, t.id))); tplSel.value = cur;
+  const ways = [it.email && `メール: ${it.email}`, it.phone && `電話: ${it.phone}`, it.line && `LINE: ${it.line}`].filter(Boolean);
+  p.append(el('h2', null, '返信文（下書き）'), el('div', 'sub', ways.length ? '連絡先 → ' + ways.join(' ／ ') : '連絡先が未入力です'));
+  const mk = id => REPLY_TEMPLATES.find(t => t.id === id).build(it) + sigText();
+  const ta = el('textarea'); ta.value = mk(cur); ta.style.minHeight = '250px';
+  const hint = el('div', 'warn');
+  const chk = () => { hint.textContent = ta.value.includes('【') ? '【　】の部分は、送る前に書き換えてください。' : ''; };
+  ta.oninput = () => { edited = true; chk(); };
+  tplSel.onchange = () => {
+    if (edited && !confirm('文面を書き直しています。選んだ種類の文面に置き換えてよいですか？')) { tplSel.value = cur; return; }
+    cur = tplSel.value; ta.value = mk(cur); edited = false; chk();
+  };
+  chk();
+  const tw = fld('文面の種類', tplSel); tw.style.marginTop = '10px';
+  p.append(tw, ta, hint);
+  if (!SETTINGS.biz && !SETTINGS.me && !SETTINGS.sig) p.append(el('div', 'sub', '署名が未設定です。「⋯ メニュー → 返信文の署名を設定」で入れられます。'));
+  p.append(el('div', 'sub', 'ここでは送信しません。内容を直してコピーし、普段のメールやLINEで送ってください。送ったあとは「返信した」を押すと状況が進みます。'));
+  const act = el('div', 'actions');
+  const cp = el('button', 'primary', 'コピー');
+  cp.onclick = async () => {
+    if (ta.value.includes('【') && !confirm('【　】が残っています。このままコピーしますか？')) return;
+    try { await navigator.clipboard.writeText(ta.value); cp.textContent = 'コピーしました'; } catch { ta.select(); cp.textContent = '選択しました（Ctrl+C）'; }
+  };
+  // 返信したあとに状況を進める（予約は日時があれば「予約確定」、それ以外は「対応中」）
+  const target = it.type === '予約' && it.resDate ? '予約確定' : '対応中';
+  const canMove = it.status === '新規' || (it.status === '対応中' && target === '予約確定');
+  const done = el('button', 'accent', canMove ? `返信した（${target}にする）` : '返信した（記録だけ残す）');
+  done.onclick = () => {
+    if (canMove) changeStatus(it, target);
+    hist(it, '返信した'); save(); selected = it.id; render(); toast('返信を記録しました');
+  };
+  const back = el('button', null, '戻る'); back.onclick = renderPanel;
+  act.append(cp, done, back); p.append(act);
+}
+
+// ---- 返信文の署名設定 ----
+function renderSettings(p) {
+  p.append(el('h2', null, '返信文の設定'));
+  p.append(el('div', 'sub', '返信文の最後に付く署名です。空の項目は入りません。この設定はこのブラウザにだけ保存されます。'));
+  const biz = el('input'); biz.value = SETTINGS.biz || ''; biz.placeholder = '屋号・会社名';
+  const me = el('input'); me.value = SETTINGS.me || ''; me.placeholder = 'お名前';
+  const sig = el('textarea'); sig.value = SETTINGS.sig || ''; sig.placeholder = '例）営業時間 10:00〜18:00（土日祝は休み）';
+  const mt = el('div'); mt.style.marginTop = '10px';
+  p.append(mt, fld('屋号・会社名', biz), fld('お名前', me), fld('そのほか（営業時間・連絡先など。1行ずつ）', sig));
+  const act = el('div', 'actions');
+  const ok = el('button', 'primary', '保存');
+  ok.onclick = () => {
+    SETTINGS = { biz: biz.value.trim(), me: me.value.trim(), sig: sig.value.trim() };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); toast('署名を保存しました');
+  };
+  const close = el('button', null, '閉じる'); close.onclick = () => { selected = null; render(); };
+  act.append(ok, close); p.append(act);
+}
+
+// ---- CSVの取り込み ----
+const CSV_HEAD = ['受付日時','受付経路','種別','状況','お名前','メール','電話','LINE','予約日','予約時刻','所要時間(分)','内容','対応メモ'];
+const hnorm = s => String(s || '').replace(/[\s\u3000]/g, '').toLowerCase();
+const COLS = {
+  name: ['お名前','名前','氏名','顧客名','会社名','name'],
+  email: ['メール','メールアドレス','email','e-mail','eメール','mail'],
+  phone: ['電話','電話番号','tel','phone','携帯'],
+  line: ['line','ライン','lineid','lineの名前'],
+  type: ['種別','区分','type'],
+  status: ['状況','ステータス','status'],
+  receivedAt: ['受付日時','受付日','問い合わせ日','日付','receivedat'],
+  channel: ['受付経路','経路','チャネル','流入元'],
+  resDate: ['予約日','予約日付'],
+  resTime: ['予約時刻','予約時間'],
+  duration: ['所要時間(分)','所要時間','duration'],
+  body: ['内容','問い合わせ内容','要件','body'],
+  memo: ['対応メモ','メモ','備考','memo'],
+};
+const unq = s => String(s ?? '').replace(/^'(?=[=+\-@\t])/, '');          // 書き出し時に付けた式よけの ' を外す
+const normDate = s => { const m = String(s || '').trim().match(/^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/); return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : ''; };
+const normTime = s => { const m = String(s || '').trim().match(/(\d{1,2})[:時](\d{2})?/); return m ? `${pad(m[1])}:${pad(m[2] || 0)}` : ''; };
+function parseCSV(text, delim) {
+  text = text.replace(/^\ufeff/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x !== '')) rows.push(row); row = []; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); if (row.some(x => x !== '')) rows.push(row); }
+  return rows;
+}
+// Excelで保存したCSVは文字コードがShift_JISのことが多いので、UTF-8で読めなければShift_JISで読む
+async function readCsvFile(f) {
+  const buf = await f.arrayBuffer();
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('shift_jis').decode(buf); }
+}
+const itemSig = o => [o.name, nEmail(o.email), nPhone(o.phone), nLine(o.line), o.receivedAt, o.resDate, o.resTime, o.body].map(x => String(x || '').trim()).join('|');
+let importState = null;
+function buildImport(text, fileName) {
+  const first = text.split(/\r?\n/, 1)[0];
+  const delim = first.includes(',') ? ',' : (first.includes('\t') ? '\t' : ',');
+  const rows = parseCSV(text, delim);
+  if (rows.length < 2) throw new Error('データの行がありません（1行目は列の名前にしてください）');
+  if (rows.length > 2001) throw new Error('行数が多すぎます（2000件までです）');
+  const head = rows[0].map(hnorm), idx = {}, used = new Set();
+  for (const [key, names] of Object.entries(COLS)) {
+    const i = head.findIndex(h => names.map(hnorm).includes(h));
+    if (i >= 0) { idx[key] = i; used.add(i); }
+  }
+  if (idx.name === undefined) throw new Error('「お名前」の列が見つかりません。1行目の列の名前を確認してください（メニューの「CSVの見本を保存」で形式を確認できます）');
+  const ignored = rows[0].filter((h, i) => !used.has(i) && h);
+  const mapped = Object.keys(idx).map(k => `${rows[0][idx[k]]}`);
+  const have = new Set(items.map(itemSig)), existKeys = new Set(items.flatMap(keysOf)), seen = new Set();
+  const st = { fileName, fresh: [], dups: 0, noname: 0, badDate: 0, badMail: 0, matchExisting: 0, ignored, mapped };
+  for (const r of rows.slice(1)) {
+    const g = k => idx[k] === undefined ? '' : unq(r[idx[k]]).trim();
+    const name = g('name'); if (!name) { st.noname++; continue; }
+    let email = g('email'), memo = g('memo');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { memo = (memo ? memo + '\n' : '') + `（取り込み時のメール欄: ${email}）`; email = ''; st.badMail++; }
+    const rd = g('receivedAt'); let recv = '';
+    const d = normDate(rd);
+    if (d) { const t = rd.match(/(\d{1,2}):(\d{2})/); recv = `${d} ${t ? pad(t[1]) + ':' + t[2] : '00:00'}`; }
+    else { recv = nowStr(); if (rd) st.badDate++; }
+    const resDate = normDate(g('resDate')), resTime = normTime(g('resTime')), tv = g('type');
+    const type = tv.includes('予約') ? '予約' : (tv ? '問い合わせ' : (resDate ? '予約' : '問い合わせ'));
+    const sv = g('status'), cv = g('channel'), dv = Number(g('duration'));
+    const dur = type === '予約' && dv > 0 ? DURATIONS.reduce((a, b) => Math.abs(b[0] - dv) < Math.abs(a[0] - dv) ? b : a)[0] : '';
+    const it = { id: uid(), type, status: STATUS.includes(sv) ? sv : '新規', channel: cv ? (CHANNELS.includes(cv) ? cv : 'その他') : '', name, email, phone: g('phone'), line: g('line'),
+      resDate: type === '予約' ? resDate : '', resTime: type === '予約' ? resTime : '', duration: dur, body: g('body'), memo, receivedAt: recv,
+      history: [{ at: recv, text: '受付（CSVから取り込み）' }] };
+    const sg = itemSig(it);
+    if (have.has(sg) || seen.has(sg)) { st.dups++; continue; }
+    seen.add(sg);
+    if (keysOf(it).some(k => existKeys.has(k))) st.matchExisting++;
+    st.fresh.push(it);
+  }
+  return st;
+}
+function renderImport(p) {
+  const s = importState; if (!s) { selected = null; return renderPanel(); }
+  p.append(el('h2', null, 'CSVの取り込み（確認）'), el('div', 'sub', `ファイル: ${s.fileName}`));
+  const box = el('div', 'hbox'); box.style.marginTop = '10px';
+  const li = (t, cls) => box.append(el('div', cls, t));
+  li(`取り込む: ${s.fresh.length}件`, 'nm');
+  if (s.dups) li(`すでにあるのでスキップ: ${s.dups}件`, 'sub');
+  if (s.noname) li(`お名前が空なのでスキップ: ${s.noname}件`, 'sub');
+  if (s.matchExisting) li(`今ある受付と連絡先が一致: ${s.matchExisting}件（取り込むと「他○件」としてまとまります）`, 'sub');
+  if (s.badDate) li(`受付日時を読めず、取り込んだ時刻にするもの: ${s.badDate}件`, 'sub');
+  if (s.badMail) li(`メールの形式が不明で、メモに回すもの: ${s.badMail}件`, 'sub');
+  p.append(box);
+  p.append(el('div', 'sub', `読み取った列: ${s.mapped.join('、')}`));
+  if (s.ignored.length) p.append(el('div', 'sub', `取り込まない列: ${s.ignored.join('、')}`));
+  if (s.fresh.length) {
+    const pv = el('div', 'hbox'); pv.style.marginTop = '10px'; pv.append(el('h4', null, `先頭の${Math.min(5, s.fresh.length)}件（取り込み前の確認用）`));
+    s.fresh.slice(0, 5).forEach(it => {
+      const row = el('div', 'hlink'), l = el('span', null, `${it.name}（${it.type}・${it.status}）`);
+      const r = el('span', 'sub', [it.email && 'メール', it.phone && '電話', it.line && 'LINE'].filter(Boolean).join('・') || '連絡先なし');
+      row.append(l, r); pv.append(row);
+    });
+    p.append(pv);
+  }
+  const act = el('div', 'actions');
+  if (s.fresh.length) {
+    const ok = el('button', 'primary', `${s.fresh.length}件を取り込む`);
+    ok.onclick = () => {
+      const ids = new Set(s.fresh.map(x => x.id));
+      s.fresh.forEach(x => items.push(x)); save(); importState = null; selected = null; render();
+      toast(`${ids.size}件を取り込みました`, '取り込みを取り消す', () => {
+        items = items.filter(x => !ids.has(x.id)); save(); render(); toast('取り込みを取り消しました');
+      });
+    };
+    act.append(ok);
+  }
+  const cancel = el('button', null, 'やめる'); cancel.onclick = () => { importState = null; selected = null; render(); };
+  act.append(cancel); p.append(act);
+}
+
+// ---- カレンダー（月・週）。一覧と同じ絞り込みが効く ----
 const cal = { y: new Date().getFullYear(), m: new Date().getMonth() };
 const startOfWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return d; };
 const wk = { start: startOfWeek() };
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
-// ---- 週表示（日曜はじまり・8〜20時の時間枠） ----
-function renderWeek(w, rows) {
-  const move = n => { wk.start.setDate(wk.start.getDate() + n); render(); };
-  const days = [...Array(7)].map((_, i) => { const d = new Date(wk.start); d.setDate(d.getDate() + i); return d; });
-  const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
-  const bar = el('div', 'calbar');
-  const prev = el('button', null, '‹ 前週'); prev.onclick = () => move(-7);
-  const next = el('button', null, '翌週 ›'); next.onclick = () => move(7);
-  const now = el('button', null, '今週'); now.onclick = () => { wk.start = startOfWeek(); render(); };
-  bar.append(prev, el('b', null, `${days[0].getFullYear()}年 ${fmt(days[0])}〜${fmt(days[6])}`), next, now);
-  w.append(bar);
-  // 予約を「日付|時間枠」に振り分ける。時刻なしは 'x'、8時前は8時、20時以降は20時の枠
-  const slots = {};
-  for (const it of rows) {
-    if (it.type !== '予約' || !it.resDate) continue;
-    const h = it.resTime ? Math.min(20, Math.max(8, parseInt(it.resTime, 10))) : 'x';
-    (slots[`${it.resDate}|${h}`] ||= []).push(it);
-  }
-  const t = todayStr();
-  const grid = el('div', 'wkgrid');
-  grid.append(el('div', 'wh corner', ''));
-  days.forEach(d => {
-    const ds = d.toLocaleDateString('sv');
-    grid.append(el('div', 'wh' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '') + (ds === t ? ' today' : ''), `${fmt(d)}（${'日月火水木金土'[d.getDay()]}）`));
-  });
-  for (const h of ['x', ...HOURS]) {
-    grid.append(el('div', 'tl', h === 'x' ? '時間未設定' : `${h}:00`));
-    days.forEach(d => {
-      const ds = d.toLocaleDateString('sv');
-      const cell = el('div', 'slot' + (ds === t ? ' today' : ''));
-      cell.onclick = () => { presetDate = ds; presetTime = h === 'x' ? '' : `${pad(h)}:00`; selected = '__new__'; render(); };
-      (slots[`${ds}|${h}`] || []).sort((a, b) => (a.resTime || '').localeCompare(b.resTime || '')).forEach(it => {
-        const dup = conflicts(it).length && isOpen(it);
-        const chip = el('button', `chip s-${it.status}` + (it.id === selected ? ' sel' : ''), `${dup ? '⚠ ' : ''}${it.resTime || '--:--'} ${it.name}`);
-        chip.title = `${it.status}｜${it.name}`;
-        chip.onclick = e => { e.stopPropagation(); presetDate = ''; selected = it.id; render(); };
-        cell.append(chip);
-      });
-      grid.append(cell);
-    });
-  }
-  w.append(grid);
-  w.append(el('div', 'calnote', '空いている枠をクリックすると、その日時の予約を新規登録できます。8時前は8時、20時以降は20時の枠に入ります。⚠は同じ日時の重複です。'));
+// 予約の札。名前を省略せず、2行まで見せる
+function evFor(it) {
+  const dup = conflicts(it).length && isOpen(it);
+  const b = el('button', `ev s-${it.status}` + (it.id === selected ? ' sel' : ''));
+  b.append(el('span', 't', (dup ? '⚠ ' : '') + (it.resTime ? rangeStr(it) : '時間未設定')), el('span', 'n', it.name));
+  b.title = `${it.status}｜${it.name}${it.resTime ? '｜' + rangeStr(it) : ''}`;
+  b.onclick = e => { e.stopPropagation(); presetDate = ''; selected = it.id; render(); };
+  return b;
+}
+function goWeek(d) {
+  const s = new Date(d); s.setHours(0, 0, 0, 0); s.setDate(s.getDate() - s.getDay());
+  wk.start = s; view = 'week'; render();
 }
 function renderCal(rows) {
   const w = $('calwrap'); w.replaceChildren();
@@ -265,147 +944,166 @@ function renderCal(rows) {
   const prev = el('button', null, '‹ 前月'); prev.onclick = () => move(-1);
   const next = el('button', null, '翌月 ›'); next.onclick = () => move(1);
   const now = el('button', null, '今月'); now.onclick = () => { const d = new Date(); cal.y = d.getFullYear(); cal.m = d.getMonth(); render(); };
-  bar.append(prev, el('b', null, `${cal.y}年${cal.m + 1}月`), next, now);
-  w.append(bar);
+  bar.append(prev, el('b', null, `${cal.y}年${cal.m + 1}月`), next, now); w.append(bar);
   const byDate = {}; let undated = 0;
-  for (const it of rows) {
-    if (it.type !== '予約') continue;
-    if (!it.resDate) { undated++; continue; }
-    (byDate[it.resDate] ||= []).push(it);
-  }
+  for (const it of rows) { if (it.type !== '予約') continue; if (!it.resDate) { undated++; continue; } (byDate[it.resDate] ||= []).push(it); }
   const grid = el('div', 'calgrid');
   ['日','月','火','水','木','金','土'].forEach((d, i) => grid.append(el('div', 'dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), d)));
-  const first = new Date(cal.y, cal.m, 1), lead = first.getDay();
-  const dim = new Date(cal.y, cal.m + 1, 0).getDate();
-  const total = Math.ceil((lead + dim) / 7) * 7, t = todayStr();
+  const lead = new Date(cal.y, cal.m, 1).getDay(), dim = new Date(cal.y, cal.m + 1, 0).getDate();
+  const total = Math.ceil((lead + dim) / 7) * 7, t = todayStr(), MAXEV = 3;
   for (let i = 0; i < total; i++) {
-    const d = new Date(cal.y, cal.m, 1 - lead + i);
-    const ds = d.toLocaleDateString('sv');
-    const cell = el('div', 'day' + (d.getMonth() !== cal.m ? ' out' : '') + (ds === t ? ' today' : ''));
+    const d = new Date(cal.y, cal.m, 1 - lead + i), ds = d.toLocaleDateString('sv');
+    const cell = el('div', 'day' + (d.getMonth() !== cal.m ? ' out' : '') + (ds === t ? ' today' : '') + (ds < t ? ' past' : ''));
     cell.append(el('div', 'num' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : ''), String(d.getDate())));
     cell.onclick = () => { presetDate = ds; presetTime = ''; selected = '__new__'; render(); };
-    (byDate[ds] || []).sort((a, b) => (a.resTime || '').localeCompare(b.resTime || '')).forEach(it => {
-      const dup = conflicts(it).length && isOpen(it);
-      const chip = el('button', `chip s-${it.status}` + (it.id === selected ? ' sel' : ''), `${dup ? '⚠ ' : ''}${it.resTime || '--:--'} ${it.name}`);
-      chip.title = `${it.status}｜${it.name}`;
-      chip.onclick = e => { e.stopPropagation(); presetDate = ''; selected = it.id; render(); };
-      cell.append(chip);
-    });
+    const evs = (byDate[ds] || []).sort((a, b) => (a.resTime || '').localeCompare(b.resTime || ''));
+    evs.slice(0, MAXEV).forEach(it => cell.append(evFor(it)));
+    if (evs.length > MAXEV) {
+      const m = el('button', 'more', `ほか ${evs.length - MAXEV}件を週表示で見る`); m.type = 'button';
+      m.onclick = e => { e.stopPropagation(); goWeek(d); };
+      cell.append(m);
+    }
     grid.append(cell);
   }
   w.append(grid);
-  w.append(el('div', 'calnote', '日付の空きをクリックすると、その日の予約を新規登録できます。⚠は同じ日時の重複です。' + (undated ? `　日付が未設定の予約が${undated}件あります（一覧で確認）。` : '')));
+  w.append(el('div', 'calnote', '日付の空きをクリックすると、その日の予約を新規登録できます。⚠は時間が重なる予約です。' + (undated ? `　日付が未設定の予約が${undated}件あります（一覧で確認）。` : '')));
 }
 
-function field(labelText, node) { const l = el('label', null, labelText); l.append(node); return l; }
-function input(type, value, name) { const i = el('input'); i.type = type; i.value = value ?? ''; i.name = name; return i; }
-
-function renderPanel() {
-  const p = $('panel'); p.replaceChildren();
-  if (!selected) { p.append(el('h2', null, '詳細'), el('div', 'muted', '左の一覧から選ぶか、「＋ 新規受付」で追加します。')); return; }
-  const isNew = selected === '__new__';
-  const it = isNew ? { id: uid(), type: presetDate ? '予約' : '問い合わせ', status: '新規', receivedAt: nowStr(), history: [], resDate: presetDate, resTime: presetDate ? presetTime : '' } : items.find(i => i.id === selected);
-  if (!it) { selected = null; return renderPanel(); }
-  p.append(el('h2', null, isNew ? '新規受付' : `受付 ${it.receivedAt}`));
-  const type = el('select'); ['問い合わせ','予約'].forEach(x => type.append(new Option(x, x))); type.value = it.type;
-  const status = el('select'); STATUS.forEach(x => status.append(new Option(x, x))); status.value = it.status;
-  const name = input('text', it.name, 'name');
-  const email = input('email', it.email, 'email'); email.placeholder = 'example@mail.com';
-  const phone = input('tel', it.phone, 'phone'); phone.placeholder = '090-0000-0000';
-  const line = input('text', it.line, 'line'); line.placeholder = 'LINEの名前 または ID';
-  const resDate = input('date', it.resDate, 'resDate'), resTime = input('time', it.resTime, 'resTime');
-  const body = el('textarea'); body.value = it.body || '';
-  const memo = el('textarea'); memo.value = it.memo || '';
-  const resRow = el('div', 'r2'); resRow.append(field('予約日', resDate), field('予約時刻', resTime));
-  const toggle = () => { resRow.style.display = type.value === '予約' ? '' : 'none'; };
-  type.onchange = toggle; toggle();
-  const r1 = el('div', 'r2'); r1.append(field('種別', type), field('状況', status));
-  p.append(r1, field('お名前', name), field('メール', email), field('電話', phone), field('LINE', line), resRow, field('内容', body), field('対応メモ（社内用）', memo));
-  const warn = el('div', 'warn'); p.append(warn);
-  const check = () => {
-    const tmp = { id: it.id, type: type.value, resDate: resDate.value, resTime: resTime.value, status: status.value };
-    const c = conflicts(tmp);
-    warn.textContent = c.length && !['キャンセル','完了'].includes(status.value) ? `⚠ 同じ日時に ${c.map(x => x.name).join('、')} 様の予約があります` : '';
+// ---- 週表示：予約の長さがそのまま見える時間割 ----
+const HH = 48, H0 = 8, H1 = 21;   // 1時間の高さ(px)、表示は8:00〜21:00
+// 同じ時間にかかる予約を、横に並べて重ならないようにする
+function layoutDay(evs) {
+  const out = []; let cluster = [], clusterEnd = -1;
+  const flush = () => {
+    if (!cluster.length) return;
+    const lanes = [];
+    cluster.forEach(x => { let i = lanes.findIndex(end => end <= x.vs); if (i < 0) { i = lanes.length; lanes.push(0); } lanes[i] = x.ve; x.lane = i; });
+    cluster.forEach(x => { x.lanes = lanes.length; out.push(x); }); cluster = [];
   };
-  [type, status, resDate, resTime].forEach(x => x.addEventListener('change', check)); check();
+  for (const x of evs.sort((a, b) => a.vs - b.vs || a.ve - b.ve)) {
+    if (cluster.length && x.vs >= clusterEnd) flush();
+    clusterEnd = cluster.length ? Math.max(clusterEnd, x.ve) : x.ve;
+    cluster.push(x);
+  }
+  flush(); return out;
+}
+function renderWeek(w, rows) {
+  const move = n => { wk.start.setDate(wk.start.getDate() + n); render(); };
+  const days = [...Array(7)].map((_, i) => { const d = new Date(wk.start); d.setDate(d.getDate() + i); return d; });
+  const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const bar = el('div', 'calbar');
+  const prev = el('button', null, '‹ 前週'); prev.onclick = () => move(-7);
+  const next = el('button', null, '翌週 ›'); next.onclick = () => move(7);
+  const now = el('button', null, '今週'); now.onclick = () => { wk.start = startOfWeek(); render(); };
+  bar.append(prev, el('b', null, `${days[0].getFullYear()}年 ${fmt(days[0])}〜${fmt(days[6])}`), next, now); w.append(bar);
 
-  const act = el('div', 'actions');
-  const saveBtn = el('button', 'primary', '保存');
-  saveBtn.onclick = () => {
-    if (!name.value.trim()) { alert('お名前を入れてください'); return; }
-    const prev = isNew ? null : { status: it.status, resDate: it.resDate, resTime: it.resTime };
-    Object.assign(it, { type: type.value, status: status.value, name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), line: line.value.trim(),
-      resDate: type.value === '予約' ? resDate.value : '', resTime: type.value === '予約' ? resTime.value : '',
-      body: body.value.trim(), memo: memo.value.trim() });
-    if (isNew) { items.push(it); hist(it, '受付'); }
-    else {
-      if (prev.status !== it.status) hist(it, `状況: ${prev.status} → ${it.status}`);
-      if (prev.resDate !== it.resDate || prev.resTime !== it.resTime) hist(it, `予約日時を変更: ${it.resDate} ${it.resTime || ''}`);
+  const byDay = {}, unsched = {};
+  for (const it of rows) {
+    if (it.type !== '予約' || !it.resDate) continue;
+    const s = span(it);
+    if (!s) { (unsched[it.resDate] ||= []).push(it); continue; }
+    const vs = Math.min(Math.max(s[0], H0 * 60), H1 * 60 - 30);          // 表示上の開始（8時前は8時、20:30以降は20:30に寄せる）
+    const ve = Math.min(Math.max(s[1], vs + 30), H1 * 60);               // 表示上の終了（最低30分ぶんの高さ）
+    (byDay[it.resDate] ||= []).push({ it, vs, ve });
+  }
+  const t = todayStr(), grid = el('div', 'tt');
+  grid.style.setProperty('--hh', HH + 'px');
+  grid.append(el('div', 'hd corner', ''));
+  days.forEach(d => { const ds = d.toLocaleDateString('sv'); grid.append(el('div', 'hd' + (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '') + (ds === t ? ' today' : ''), `${fmt(d)}（${WD[d.getDay()]}）`)); });
+  if (days.some(d => unsched[d.toLocaleDateString('sv')])) {
+    grid.append(el('div', 'unl', '時間未設定'));
+    days.forEach(d => {
+      const ds = d.toLocaleDateString('sv'), cell = el('div', 'un' + (ds === t ? ' today' : ''));
+      (unsched[ds] || []).forEach(it => cell.append(evFor(it)));
+      grid.append(cell);
+    });
+  }
+  const axis = el('div', 'axis'); axis.style.height = (H1 - H0) * HH + 'px';
+  for (let h = H0; h < H1; h++) { const s = el('span', null, `${h}:00`); s.style.top = ((h - H0) * HH + 2) + 'px'; axis.append(s); }
+  grid.append(axis);
+  const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes();
+  days.forEach(d => {
+    const ds = d.toLocaleDateString('sv'), col = el('div', 'col' + (ds === t ? ' today' : ''));
+    col.style.height = (H1 - H0) * HH + 'px';
+    col.onclick = e => {                                     // 空きをクリック → その時刻（30分きざみ）で新規登録
+      const y = e.clientY - col.getBoundingClientRect().top;
+      presetDate = ds; presetTime = fmtMin(H0 * 60 + Math.max(0, Math.floor(y / (HH / 2))) * 30); selected = '__new__'; render();
+    };
+    for (const x of layoutDay(byDay[ds] || [])) {
+      const it = x.it, dup = conflicts(it).length && isOpen(it);
+      const h = (x.ve - x.vs) / 60 * HH - 2, one = h < 44;
+      const b = el('button', `blk s-${it.status}` + (one ? ' one' : '') + (it.id === selected ? ' sel' : ''));
+      b.style.top = ((x.vs - H0 * 60) / 60 * HH + 1) + 'px'; b.style.height = h + 'px';
+      b.style.left = `calc(${x.lane / x.lanes * 100}% + 1px)`; b.style.width = `calc(${100 / x.lanes}% - 3px)`;
+      // 横に並ぶときは幅が狭いので、時間は開始だけにして、名前を折り返して全部見せる
+      b.append(el('span', 't', (dup ? '⚠ ' : '') + (one || x.lanes > 1 ? it.resTime : rangeStr(it))), el('span', 'n', it.name));
+      if (x.lanes > 1) b.classList.add('narrow');
+      b.title = `${it.status}｜${it.name}｜${rangeStr(it)}`;
+      b.onclick = e => { e.stopPropagation(); presetDate = ''; selected = it.id; render(); };
+      col.append(b);
     }
-    presetDate = ''; selected = it.id; save(); render();
-  };
-  act.append(saveBtn);
-  if (!isNew) {
-    const reply = el('button', null, '返信文を作る');
-    reply.onclick = () => showReply(it);
-    const del = el('button', 'danger', '削除');
-    del.onclick = () => { if (confirm('この受付を削除しますか？（元に戻せません）')) { items = items.filter(i => i !== it); selected = null; save(); render(); } };
-    act.append(reply, del);
-  }
-  const close = el('button', null, '閉じる'); close.onclick = () => { presetDate = ''; selected = null; render(); };
-  act.append(close);
-  p.append(act);
-  if (!isNew && it.history?.length) {
-    const h = el('div', 'hist'); h.append(el('b', null, '対応履歴'));
-    it.history.slice().reverse().forEach(x => h.append(el('div', null, `${x.at}  ${x.text}`)));
-    p.append(h);
-  }
+    if (ds === t && nowMin >= H0 * 60 && nowMin < H1 * 60) { const nl = el('div', 'nowline'); nl.style.top = ((nowMin - H0 * 60) / 60 * HH) + 'px'; col.append(nl); }
+    grid.append(col);
+  });
+  w.append(grid);
+  w.append(el('div', 'calnote', '予約の長さがそのまま枠の高さになります。同じ時間の予約は横に並びます（⚠は時間の重なり）。空いているところをクリックすると、その時刻で新規登録できます。8時前は8時、21時以降は20:30の枠に寄せて表示します。'));
 }
 
-// 返信文（下書き）。送信はしない。コピーして自分のメールで送る
-function showReply(it) {
-  const reserve = it.type === '予約';
-  const when = reserve && it.resDate ? `${it.resDate.replace(/-/g, '/')} ${it.resTime || ''}`.trim() : '';
-  const text = reserve
-    ? `${it.name} 様\n\nこのたびはご予約のお申し込みをいただき、ありがとうございます。\n${when ? `下記の日時で承りました。\n\n日時: ${when}\n\n` : '日時を確認のうえ、あらためてご連絡いたします。\n\n'}ご都合が変わる場合は、お手数ですがご連絡ください。\n当日をお待ちしております。\n`
-    : `${it.name} 様\n\nこのたびはお問い合わせをいただき、ありがとうございます。\n内容を確認のうえ、2営業日以内にあらためてご連絡いたします。\n\n今しばらくお待ちください。\n`;
-  const ways = [it.email && `メール: ${it.email}`, it.phone && `電話: ${it.phone}`, it.line && `LINE: ${it.line}`].filter(Boolean);
-  const p = $('panel'); p.replaceChildren(el('h2', null, '返信文（下書き）'), el('div', 'muted', ways.length ? '連絡先 → ' + ways.join(' ／ ') : '連絡先が未入力です'));
-  const ta = el('textarea'); ta.value = text; ta.style.minHeight = '240px'; p.append(ta);
-  p.append(el('div', 'muted', 'ここでは送信しません。内容を直してコピーし、普段のメールで送ってください。'));
-  const act = el('div', 'actions');
-  const cp = el('button', 'primary', 'コピー');
-  cp.onclick = async () => { try { await navigator.clipboard.writeText(ta.value); cp.textContent = 'コピーしました'; } catch { ta.select(); cp.textContent = '選択しました（Ctrl+C）'; } };
-  const back = el('button', null, '戻る'); back.onclick = renderPanel;
-  act.append(cp, back); p.append(act);
-}
-
+// ---- 操作 ----
 $('new').onclick = () => { presetDate = ''; selected = '__new__'; render(); };
+$('trash').onclick = () => { $('menu').open = false; presetDate = ''; selected = '__trash__'; render(); };
+$('settings').onclick = () => { $('menu').open = false; presetDate = ''; selected = '__settings__'; render(); };
+$('csvtpl').onclick = () => {
+  $('menu').open = false;
+  const sample = ['2026-12-01 10:30','メール','問い合わせ','新規','山田 太郎（架空の例）','taro@example.com','090-0000-0000','','','','','料金について知りたい',''];
+  download('inquiry-desk-sample.csv', '\ufeff' + [CSV_HEAD, sample].map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+};
+$('impcsv').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; $('menu').open = false; if (!f) return;
+  try {
+    if (f.size > 3 * 1024 * 1024) throw new Error('ファイルが大きすぎます（3MBまでです）');
+    importState = buildImport(await readCsvFile(f), f.name); presetDate = ''; selected = '__import__'; render();
+  } catch (err) { alert('取り込めませんでした: ' + err.message); }
+};
 $('vl').onclick = () => { view = 'list'; render(); };
 $('vc').onclick = () => { view = 'cal'; render(); };
 $('vw').onclick = () => { view = 'week'; render(); };
-['q','fs','ft','fa'].forEach(id => $(id).addEventListener('input', () => { if (id !== 'q') cardFilter = ''; render(); }));
+['q', 'ft', 'so'].forEach(id => $(id).addEventListener('input', render));
+document.addEventListener('click', e => { if (!$('menu').contains(e.target)) $('menu').open = false; });
 
-// デモデータ（架空）
-$('demo').onclick = () => {
-  if (items.length && !confirm('デモデータを追加します（今ある受付は残ります）')) return;
+// 開きっぱなしでも、「3時間前」や「今日」が古くならないように1分ごとに更新する（入力中の詳細欄は触らない）
+const refreshTime = () => { if (!document.hidden && !document.activeElement?.closest?.('#list')) render(true); };
+setInterval(refreshTime, 60000);
+document.addEventListener('visibilitychange', refreshTime);
+
+// デモデータ（すべて架空）
+function addDemo() {
+  $('menu').open = false;
   const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString('sv'); };
-  const mk = (type, status, name, contact, body, resDate, resTime, ago) => {
-    const r = new Date(Date.now() - ago * 3600e3); const rs = `${r.getFullYear()}-${pad(r.getMonth()+1)}-${pad(r.getDate())} ${pad(r.getHours())}:${pad(r.getMinutes())}`;
-    return { id: uid(), type, status, name, contact, body, memo: '', resDate: resDate || '', resTime: resTime || '', receivedAt: rs, history: [{ at: rs, text: '受付' }] };
+  const mk = (type, status, name, contact, body, resDate, resTime, agoH, channel, duration) => {
+    const r = new Date(Date.now() - agoH * 3600e3); const rs = `${r.getFullYear()}-${pad(r.getMonth()+1)}-${pad(r.getDate())} ${pad(r.getHours())}:${pad(r.getMinutes())}`;
+    return { id: uid(), type, status, name, contact, body, memo: '', channel: channel || '', duration: duration || '', resDate: resDate || '', resTime: resTime || '', receivedAt: rs, history: [{ at: rs, text: '受付' }] };
   };
   items.push(
-    mk('予約','新規','山田 花子（架空）','hanako@example.com','初回相談を希望します。',d(0),'14:00',1),
-    mk('予約','予約確定','佐藤 一郎（架空）','090-0000-0000','継続のご相談です。',d(0),'14:00',20),
-    mk('問い合わせ','新規','鈴木 商店（架空）','suzuki@example.com','料金と対応エリアを教えてください。','','',3),
-    mk('問い合わせ','対応中','田中 美咲（架空）','LINE:misaki_t','資料をメールで送っていただけますか。','','',30),
-    mk('予約','予約確定','高橋 健（架空）','kenta@example.com','オンラインでの相談を希望します。',d(2),'10:30',48),
-    mk('予約','完了','伊藤 由美（架空）','yumi@example.com','前回の続きのご相談。',d(-3),'16:00',120),
-    mk('問い合わせ','キャンセル','中村 工務店（架空）','nakamura@example.com','見積もり依頼（その後不要に）。','','',200)
+    mk('予約','新規','山田 花子（架空）','hanako@example.com','初回相談を希望します。',d(0),'14:00',1,'フォーム',60),
+    mk('予約','予約確定','佐藤 一郎（架空）','090-0000-0000','継続のご相談です。',d(0),'14:30',20,'電話',90),
+    mk('問い合わせ','新規','鈴木 商店（架空）','suzuki@example.com','料金と対応エリアを教えてください。','','',30,'メール'),
+    mk('問い合わせ','対応中','田中 美咲（架空）','LINE:misaki_t','資料を送っていただけますか。','','',30,'LINE'),
+    mk('予約','予約確定','高橋 健（架空）','kenta@example.com','オンラインでの相談を希望します。',d(2),'10:30',48,'メール',60),
+    mk('予約','完了','伊藤 由美（架空）','yumi@example.com','前回の続きのご相談。',d(-3),'16:00',120,'来店',60),
+    mk('問い合わせ','キャンセル','中村 工務店（架空）','nakamura@example.com','見積もり依頼（その後不要に）。','','',200,'メール'),
+    mk('予約','予約確定','森 さくら（架空）','sakura@example.com','来週の打ち合わせの確認です。',d(1),'11:00',6,'LINE',60),
+    mk('問い合わせ','対応中','小林 設計（架空）','kobayashi@example.com','見積もりの件、返答待ちです。','','',24 * 5,'メール'),
+    // 同じお客様の過去の受付（メールが同じ）
+    mk('予約','完了','山田 花子（架空）','hanako@example.com','前回の初回相談。補助金の話が中心でした。',d(-10),'10:00',24 * 10,'電話',60),
+    // 電話番号の書き方が違っても、同じお客様になる
+    mk('予約','完了','佐藤 一郎（架空）','09000000000','前回のご相談（電話番号の書き方が違う例）。',d(-14),'10:00',24 * 14,'電話',60),
+    // 名前は同じだが連絡先が違う（別人かもしれない候補の例）
+    mk('問い合わせ','完了','山田 花子（架空）','yamada.other@example.com','別の山田さんからの問い合わせ（別人の例）。','','',24 * 20,'メール')
   );
-  items.forEach(migrate);
-  save(); render();
-};
+  items.forEach(migrate); save(); render();
+}
+$('demo').onclick = () => { if (items.length && !confirm('デモデータを追加します（今ある受付は残ります）')) return; addDemo(); };
 
 // CSV（先頭が = + - @ の値は式として解釈されないよう ' を付ける）
 const csvCell = v => { let s = String(v ?? '').replace(/\r?\n/g, ' '); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
@@ -413,13 +1111,14 @@ function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('csv').onclick = () => {
-  const head = ['受付日時','種別','状況','お名前','メール','電話','LINE','予約日','予約時刻','内容','対応メモ'];
-  const lines = [head.map(csvCell).join(',')].concat(items.map(i => [i.receivedAt,i.type,i.status,i.name,i.email,i.phone,i.line,i.resDate,i.resTime,i.body,i.memo].map(csvCell).join(',')));
+  $('menu').open = false;
+  const head = ['受付日時','受付経路','種別','状況','お名前','メール','電話','LINE','予約日','予約時刻','所要時間(分)','内容','対応メモ'];
+  const lines = [head.map(csvCell).join(',')].concat(items.map(i => [i.receivedAt,i.channel,i.type,i.status,i.name,i.email,i.phone,i.line,i.resDate,i.resTime,i.type === '予約' ? durOf(i) : '',i.body,i.memo].map(csvCell).join(',')));
   download(`inquiries-${todayStr()}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 };
-$('exp').onclick = () => download(`inquiry-desk-${todayStr()}.json`, JSON.stringify({ app: 'inquiry-desk', version: 1, items }, null, 1), 'application/json');
+$('exp').onclick = () => { $('menu').open = false; download(`inquiry-desk-${todayStr()}.json`, JSON.stringify({ app: 'inquiry-desk', version: 1, items }, null, 1), 'application/json'); };
 $('imp').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const f = e.target.files[0]; e.target.value = ''; $('menu').open = false; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
     if (d.app !== 'inquiry-desk' || !Array.isArray(d.items)) throw new Error('このツールのバックアップではありません');
