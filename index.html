@@ -111,6 +111,19 @@ const KEY = 'inquiry-desk.v1';
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { items = []; }
 if (!Array.isArray(items)) items = [];
+// 旧データ（連絡先が1項目）を、メール・電話・LINEの3項目に振り分ける。判別できないものはメモに残す
+function migrate(it) {
+  if (it.contact === undefined) return it;
+  const c = String(it.contact || '').trim(); delete it.contact;
+  if (c && !it.email && !it.phone && !it.line) {
+    if (/^line[:：]\s*/i.test(c)) it.line = c.replace(/^line[:：]\s*/i, '');
+    else if (c.includes('@')) it.email = c;
+    else if (/^[\d\-+() ]{6,}$/.test(c)) it.phone = c;
+    else it.memo = (it.memo ? it.memo + '\n' : '') + '（旧・連絡先）' + c;
+  }
+  return it;
+}
+items.forEach(migrate);
 let selected = null;           // 選択中のid（'__new__' は新規）
 let cardFilter = '';           // 上部の件数カードで絞り込み中の種類（'' は絞り込みなし）
 const CARD_PRED = {
@@ -161,7 +174,7 @@ function render() {
   // 一覧
   const q = $('q').value.trim().toLowerCase(), fs = $('fs').value, ft = $('ft').value, hide = $('fa').checked;
   const rows = items.filter(i =>
-    (!q || [i.name,i.contact,i.body,i.memo].join(' ').toLowerCase().includes(q)) &&
+    (!q || [i.name,i.email,i.phone,i.line,i.body,i.memo].join(' ').toLowerCase().includes(q)) &&
     (!fs || i.status === fs) && (!ft || i.type === ft) && (!hide || isOpen(i)) &&
     (!cardFilter || CARD_PRED[cardFilter](i))
   ).sort((a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || ''));
@@ -296,8 +309,10 @@ function renderPanel() {
   p.append(el('h2', null, isNew ? '新規受付' : `受付 ${it.receivedAt}`));
   const type = el('select'); ['問い合わせ','予約'].forEach(x => type.append(new Option(x, x))); type.value = it.type;
   const status = el('select'); STATUS.forEach(x => status.append(new Option(x, x))); status.value = it.status;
-  const name = input('text', it.name, 'name'), contact = input('text', it.contact, 'contact');
-  contact.placeholder = 'メール or 電話';
+  const name = input('text', it.name, 'name');
+  const email = input('email', it.email, 'email'); email.placeholder = 'example@mail.com';
+  const phone = input('tel', it.phone, 'phone'); phone.placeholder = '090-0000-0000';
+  const line = input('text', it.line, 'line'); line.placeholder = 'LINEの名前 または ID';
   const resDate = input('date', it.resDate, 'resDate'), resTime = input('time', it.resTime, 'resTime');
   const body = el('textarea'); body.value = it.body || '';
   const memo = el('textarea'); memo.value = it.memo || '';
@@ -305,7 +320,7 @@ function renderPanel() {
   const toggle = () => { resRow.style.display = type.value === '予約' ? '' : 'none'; };
   type.onchange = toggle; toggle();
   const r1 = el('div', 'r2'); r1.append(field('種別', type), field('状況', status));
-  p.append(r1, field('お名前', name), field('連絡先', contact), resRow, field('内容', body), field('対応メモ（社内用）', memo));
+  p.append(r1, field('お名前', name), field('メール', email), field('電話', phone), field('LINE', line), resRow, field('内容', body), field('対応メモ（社内用）', memo));
   const warn = el('div', 'warn'); p.append(warn);
   const check = () => {
     const tmp = { id: it.id, type: type.value, resDate: resDate.value, resTime: resTime.value, status: status.value };
@@ -319,7 +334,7 @@ function renderPanel() {
   saveBtn.onclick = () => {
     if (!name.value.trim()) { alert('お名前を入れてください'); return; }
     const prev = isNew ? null : { status: it.status, resDate: it.resDate, resTime: it.resTime };
-    Object.assign(it, { type: type.value, status: status.value, name: name.value.trim(), contact: contact.value.trim(),
+    Object.assign(it, { type: type.value, status: status.value, name: name.value.trim(), email: email.value.trim(), phone: phone.value.trim(), line: line.value.trim(),
       resDate: type.value === '予約' ? resDate.value : '', resTime: type.value === '予約' ? resTime.value : '',
       body: body.value.trim(), memo: memo.value.trim() });
     if (isNew) { items.push(it); hist(it, '受付'); }
@@ -354,7 +369,8 @@ function showReply(it) {
   const text = reserve
     ? `${it.name} 様\n\nこのたびはご予約のお申し込みをいただき、ありがとうございます。\n${when ? `下記の日時で承りました。\n\n日時: ${when}\n\n` : '日時を確認のうえ、あらためてご連絡いたします。\n\n'}ご都合が変わる場合は、お手数ですがご連絡ください。\n当日をお待ちしております。\n`
     : `${it.name} 様\n\nこのたびはお問い合わせをいただき、ありがとうございます。\n内容を確認のうえ、2営業日以内にあらためてご連絡いたします。\n\n今しばらくお待ちください。\n`;
-  const p = $('panel'); p.replaceChildren(el('h2', null, '返信文（下書き）'));
+  const ways = [it.email && `メール: ${it.email}`, it.phone && `電話: ${it.phone}`, it.line && `LINE: ${it.line}`].filter(Boolean);
+  const p = $('panel'); p.replaceChildren(el('h2', null, '返信文（下書き）'), el('div', 'muted', ways.length ? '連絡先 → ' + ways.join(' ／ ') : '連絡先が未入力です'));
   const ta = el('textarea'); ta.value = text; ta.style.minHeight = '240px'; p.append(ta);
   p.append(el('div', 'muted', 'ここでは送信しません。内容を直してコピーし、普段のメールで送ってください。'));
   const act = el('div', 'actions');
@@ -382,11 +398,12 @@ $('demo').onclick = () => {
     mk('予約','新規','山田 花子（架空）','hanako@example.com','初回相談を希望します。',d(0),'14:00',1),
     mk('予約','予約確定','佐藤 一郎（架空）','090-0000-0000','継続のご相談です。',d(0),'14:00',20),
     mk('問い合わせ','新規','鈴木 商店（架空）','suzuki@example.com','料金と対応エリアを教えてください。','','',3),
-    mk('問い合わせ','対応中','田中 美咲（架空）','misaki@example.com','資料をメールで送っていただけますか。','','',30),
+    mk('問い合わせ','対応中','田中 美咲（架空）','LINE:misaki_t','資料をメールで送っていただけますか。','','',30),
     mk('予約','予約確定','高橋 健（架空）','kenta@example.com','オンラインでの相談を希望します。',d(2),'10:30',48),
     mk('予約','完了','伊藤 由美（架空）','yumi@example.com','前回の続きのご相談。',d(-3),'16:00',120),
     mk('問い合わせ','キャンセル','中村 工務店（架空）','nakamura@example.com','見積もり依頼（その後不要に）。','','',200)
   );
+  items.forEach(migrate);
   save(); render();
 };
 
@@ -396,8 +413,8 @@ function download(name, text, type) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $('csv').onclick = () => {
-  const head = ['受付日時','種別','状況','お名前','連絡先','予約日','予約時刻','内容','対応メモ'];
-  const lines = [head.map(csvCell).join(',')].concat(items.map(i => [i.receivedAt,i.type,i.status,i.name,i.contact,i.resDate,i.resTime,i.body,i.memo].map(csvCell).join(',')));
+  const head = ['受付日時','種別','状況','お名前','メール','電話','LINE','予約日','予約時刻','内容','対応メモ'];
+  const lines = [head.map(csvCell).join(',')].concat(items.map(i => [i.receivedAt,i.type,i.status,i.name,i.email,i.phone,i.line,i.resDate,i.resTime,i.body,i.memo].map(csvCell).join(',')));
   download(`inquiries-${todayStr()}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
 };
 $('exp').onclick = () => download(`inquiry-desk-${todayStr()}.json`, JSON.stringify({ app: 'inquiry-desk', version: 1, items }, null, 1), 'application/json');
@@ -411,7 +428,7 @@ $('imp').onchange = async e => {
       if (!s || typeof s.id !== 'string' || items.some(i => i.id === s.id)) continue;
       if (!STATUS.includes(s.status)) s.status = '新規';
       if (!['問い合わせ','予約'].includes(s.type)) s.type = '問い合わせ';
-      items.push(s); n++;
+      migrate(s); items.push(s); n++;
     }
     save(); render(); alert(`${n}件を復元しました（既にある受付は上書きしません）`);
   } catch (err) { alert('復元できませんでした: ' + err.message); }
